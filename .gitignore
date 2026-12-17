@@ -9,3 +9,4 @@ dist/
 cj-debug.log
 refresh.log
 .config/
+public/logos/

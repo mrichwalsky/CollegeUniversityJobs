@@ -11,6 +11,7 @@ import { createPool } from './db.ts';
 import type { Parser, School, ParsedJob } from './parsers/types.ts';
 import { peopleadmin } from './parsers/peopleadmin.ts';
 import { interviewexchange } from './parsers/interviewexchange.ts';
+import { syncLogos, type LogoSchool } from './logos.ts';
 
 const PARSERS: Record<string, Parser> = { peopleadmin, interviewexchange };
 
@@ -50,7 +51,7 @@ function clean(html: string | null): string | null {
   }).trim() || null;
 }
 
-async function syncSchools(): Promise<void> {
+async function syncSchools(): Promise<LogoSchool[]> {
   const list = JSON.parse(readFileSync(new URL('../data/schools.json', import.meta.url), 'utf8'));
   for (const s of list) {
     await pool.execute(
@@ -66,6 +67,7 @@ async function syncSchools(): Promise<void> {
   // Schools removed from the JSON file stop importing (their jobs expire below).
   const slugs = list.map((s: { slug: string }) => s.slug);
   await pool.query('UPDATE schools SET active = 0 WHERE slug NOT IN (?)', [slugs]);
+  return list.filter((s: { active?: boolean }) => s.active !== false);
 }
 
 async function fetchFeed(url: string): Promise<string> {
@@ -74,7 +76,14 @@ async function fetchFeed(url: string): Promise<string> {
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
   });
   if (!res.ok) throw new Error(`HTTP ${res.status} from ${url}`);
-  return res.text();
+  const body = await res.text();
+  // When a school changes hiring systems, the old feed URL usually redirects
+  // to an HTML page. Say so plainly instead of failing inside the XML parser.
+  if (!/<(rss|feed)[\s>]/.test(body.slice(0, 2000))) {
+    const moved = res.url !== url ? ` (redirected to ${res.url})` : '';
+    throw new Error(`Not a feed: got ${res.headers.get('content-type') ?? 'unknown content'}${moved}. The school may have changed hiring systems.`);
+  }
+  return body;
 }
 
 async function importSchool(school: School) {
@@ -141,11 +150,18 @@ async function importSchool(school: School) {
   return status;
 }
 
-await syncSchools();
+const schoolList = await syncSchools();
 
 const [schools] = await pool.query<(School & RowDataPacket)[]>(
   `SELECT id, slug, name, city, state, ats_type, feed_url FROM schools WHERE active = 1 ${onlySlug ? 'AND slug = ?' : ''} ORDER BY name`,
   onlySlug ? [onlySlug] : []);
+
+// Logos: only missing or month-old ones are fetched, so this is quick after
+// the first run. Skipped when importing a single school.
+if (!onlySlug) {
+  const logos = await syncLogos(schoolList);
+  console.log(`Logos: ${logos.fresh} current, ${logos.fetched} fetched, ${logos.missing.length} not found${logos.missing.length ? ` (${logos.missing.join(', ')})` : ''}\n`);
+}
 
 let failures = 0;
 for (const school of schools) {

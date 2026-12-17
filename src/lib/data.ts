@@ -2,6 +2,7 @@
 // the deployed site is plain HTML and never touches the database.
 import type { RowDataPacket } from 'mysql2';
 import { createPool } from '../../importer/db.ts';
+import { logoMap } from '../../importer/logos.ts';
 
 export interface School {
   id: number;
@@ -70,7 +71,14 @@ async function load(): Promise<Dataset> {
        GROUP BY s.id
        HAVING jobCount > 0
        ORDER BY s.name`);
-    const schools = schoolRows.map((r) => ({ ...r, jobCount: Number(r.jobCount) }) as School);
+    // Logos are downloaded by the importer into public/logos/. Only use a
+    // logo we actually have; otherwise the page shows an initials badge.
+    const logos = logoMap();
+    const schools = schoolRows.map((r) => ({
+      ...r,
+      favicon_url: logos.get(r.slug) ?? null,
+      jobCount: Number(r.jobCount),
+    }) as School);
     const byId = new Map(schools.map((s) => [s.id, s]));
 
     const [jobRows] = await pool.query<RowDataPacket[]>(
