@@ -295,6 +295,15 @@
     "feed_url": "https://jobs.oberlin.edu/postings/all_jobs.atom"
   },
   {
+    "slug": "ohio-northern-university",
+    "name": "Ohio Northern University",
+    "city": "Ada",
+    "state": "OH",
+    "website": "https://www.onu.edu",
+    "ats_type": "workday",
+    "feed_url": "https://onu.wd501.myworkdayjobs.com/ONU"
+  },
+  {
     "slug": "old-dominion-university",
     "name": "Old Dominion University",
     "city": "Norfolk",
@@ -348,24 +357,6 @@
     "feed_url": "https://jobs.rutgers.edu/postings/all_jobs.atom"
   },
   {
-    "slug": "suny-old-westbury",
-    "name": "SUNY Old Westbury",
-    "city": "Old Westbury",
-    "state": "NY",
-    "favicon_url": "https://www.oldwestbury.edu/themes/custom/de_theme/src/img/favicons/favicon.ico",
-    "ats_type": "interviewexchange",
-    "feed_url": "https://oldwestbury.interviewexchange.com/jobsrss.jsp?COMPANYID=519"
-  },
-  {
-    "slug": "suny-oneonta",
-    "name": "SUNY Oneonta",
-    "city": "Oneonta",
-    "state": "NY",
-    "website": "https://suny.oneonta.edu",
-    "ats_type": "interviewexchange",
-    "feed_url": "https://oneonta.interviewexchange.com/jobsrss.jsp?COMPANYID=336"
-  },
-  {
     "slug": "salve-regina-university",
     "name": "Salve Regina University",
     "city": "Newport",
@@ -391,6 +382,24 @@
     "favicon_url": "https://www.sru.edu/prebuilt/img/favicon.png",
     "ats_type": "peopleadmin",
     "feed_url": "https://careers.sru.edu/postings/all_jobs.atom"
+  },
+  {
+    "slug": "suny-old-westbury",
+    "name": "SUNY Old Westbury",
+    "city": "Old Westbury",
+    "state": "NY",
+    "favicon_url": "https://www.oldwestbury.edu/themes/custom/de_theme/src/img/favicons/favicon.ico",
+    "ats_type": "interviewexchange",
+    "feed_url": "https://oldwestbury.interviewexchange.com/jobsrss.jsp?COMPANYID=519"
+  },
+  {
+    "slug": "suny-oneonta",
+    "name": "SUNY Oneonta",
+    "city": "Oneonta",
+    "state": "NY",
+    "website": "https://suny.oneonta.edu",
+    "ats_type": "interviewexchange",
+    "feed_url": "https://oneonta.interviewexchange.com/jobsrss.jsp?COMPANYID=336"
   },
   {
     "slug": "the-university-of-texas-at-el-paso",
@@ -499,6 +508,123 @@
     "favicon_url": "https://www.uiw.edu/assets/images/favicon.ico",
     "ats_type": "peopleadmin",
     "feed_url": "https://jobs.uiw.edu/postings/all_jobs.atom"
+  },
+  {
+    "slug": "university-of-wisconsin-eau-claire",
+    "name": "University of Wisconsin-Eau Claire",
+    "city": "Eau Claire",
+    "state": "WI",
+    "website": "https://www.uwec.edu",
+    "ats_type": "workday",
+    "feed_url": "https://wisconsin.wd1.myworkdayjobs.com/UW_Comprehensives?Institution=5adf054562b610142325d0db92c00000"
+  },
+  {
+    "slug": "university-of-wisconsin-green-bay",
+    "name": "University of Wisconsin-Green Bay",
+    "city": "Green Bay",
+    "state": "WI",
+    "website": "https://www.uwgb.edu",
+    "ats_type": "workday",
+    "feed_url": "https://wisconsin.wd1.myworkdayjobs.com/UW_Comprehensives?Institution=5adf054562b610142325cf0d5f910000"
+  },
+  {
+    "slug": "university-of-wisconsin-la-crosse",
+    "name": "University of Wisconsin-La Crosse",
+    "city": "La Crosse",
+    "state": "WI",
+    "website": "https://www.uwlax.edu",
+    "ats_type": "workday",
+    "feed_url": "https://wisconsin.wd1.myworkdayjobs.com/UW_Comprehensives?Institution=5adf054562b610142325cd40b1600000"
+  },
+  {
+    "slug": "university-of-wisconsin-madison",
+    "name": "University of Wisconsin-Madison",
+    "city": "Madison",
+    "state": "WI",
+    "website": "https://www.wisc.edu",
+    "ats_type": "workday",
+    "feed_url": "https://wisconsin.wd1.myworkdayjobs.com/UW_Madison"
+  },
+  {
+    "slug": "university-of-wisconsin-milwaukee",
+    "name": "University of Wisconsin-Milwaukee",
+    "city": "Milwaukee",
+    "state": "WI",
+    "website": "https://uwm.edu",
+    "ats_type": "workday",
+    "feed_url": "https://wisconsin.wd1.myworkdayjobs.com/UW_Milwaukee"
+  },
+  {
+    "slug": "university-of-wisconsin-oshkosh",
+    "name": "University of Wisconsin-Oshkosh",
+    "city": "Oshkosh",
+    "state": "WI",
+    "website": "https://uwosh.edu",
+    "ats_type": "workday",
+    "feed_url": "https://wisconsin.wd1.myworkdayjobs.com/UW_Comprehensives?Institution=5adf054562b610142325cb73e24d0000"
+  },
+  {
+    "slug": "university-of-wisconsin-parkside",
+    "name": "University of Wisconsin-Parkside",
+    "city": "Kenosha",
+    "state": "WI",
+    "website": "https://www.uwp.edu",
+    "ats_type": "workday",
+    "feed_url": "https://wisconsin.wd1.myworkdayjobs.com/UW_Comprehensives?Institution=5adf054562b610142325bf73eae20000"
+  },
+  {
+    "slug": "university-of-wisconsin-platteville",
+    "name": "University of Wisconsin-Platteville",
+    "city": "Platteville",
+    "state": "WI",
+    "website": "https://www.uwplatt.edu",
+    "ats_type": "workday",
+    "feed_url": "https://wisconsin.wd1.myworkdayjobs.com/UW_Comprehensives?Institution=5adf054562b610142325c3a6f20a0000"
+  },
+  {
+    "slug": "university-of-wisconsin-river-falls",
+    "name": "University of Wisconsin-River Falls",
+    "city": "River Falls",
+    "state": "WI",
+    "website": "https://www.uwrf.edu",
+    "ats_type": "workday",
+    "feed_url": "https://wisconsin.wd1.myworkdayjobs.com/UW_Comprehensives?Institution=5adf054562b610142325c5738f2b0000"
+  },
+  {
+    "slug": "university-of-wisconsin-stevens-point",
+    "name": "University of Wisconsin-Stevens Point",
+    "city": "Stevens Point",
+    "state": "WI",
+    "website": "https://www.uwsp.edu",
+    "ats_type": "workday",
+    "feed_url": "https://wisconsin.wd1.myworkdayjobs.com/UW_Comprehensives?Institution=5adf054562b610142325c7d9ca9e0000"
+  },
+  {
+    "slug": "university-of-wisconsin-stout",
+    "name": "University of Wisconsin-Stout",
+    "city": "Menomonie",
+    "state": "WI",
+    "website": "https://www.uwstout.edu",
+    "ats_type": "workday",
+    "feed_url": "https://wisconsin.wd1.myworkdayjobs.com/UW_Comprehensives?Institution=5adf054562b610142325d2a8d9b90000"
+  },
+  {
+    "slug": "university-of-wisconsin-superior",
+    "name": "University of Wisconsin-Superior",
+    "city": "Superior",
+    "state": "WI",
+    "website": "https://www.uwsuper.edu",
+    "ats_type": "workday",
+    "feed_url": "https://wisconsin.wd1.myworkdayjobs.com/UW_Comprehensives?Institution=5adf054562b610142325c9a6b8530000"
+  },
+  {
+    "slug": "university-of-wisconsin-whitewater",
+    "name": "University of Wisconsin-Whitewater",
+    "city": "Whitewater",
+    "state": "WI",
+    "website": "https://www.uww.edu",
+    "ats_type": "workday",
+    "feed_url": "https://wisconsin.wd1.myworkdayjobs.com/UW_Comprehensives?Institution=5adf054562b610142325d643b9a70000"
   },
   {
     "slug": "washtenaw-community-college",

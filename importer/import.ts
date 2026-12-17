@@ -8,13 +8,14 @@ import { createHash } from 'node:crypto';
 import sanitizeHtml from 'sanitize-html';
 import type { RowDataPacket, ResultSetHeader } from 'mysql2';
 import { createPool } from './db.ts';
-import type { Parser, School, ParsedJob } from './parsers/types.ts';
+import type { FetchingParser, Parser, School, ParsedJob } from './parsers/types.ts';
 import { peopleadmin } from './parsers/peopleadmin.ts';
 import { interviewexchange } from './parsers/interviewexchange.ts';
+import { workday, throttleStats } from './parsers/workday.ts';
 import { syncLogos, type LogoSchool } from './logos.ts';
 import { checkHealth, maybeAlert, totals as healthTotals } from './health.ts';
 
-const PARSERS: Record<string, Parser> = { peopleadmin, interviewexchange };
+const PARSERS: Record<string, Parser | FetchingParser> = { peopleadmin, interviewexchange, workday };
 
 const USER_AGENT = 'CollegeJobsBot/1.0 (+https://www.collegeanduniversity.careers)';
 const FETCH_TIMEOUT_MS = 30_000;
@@ -97,7 +98,18 @@ async function importSchool(school: School) {
     const parse = PARSERS[school.ats_type];
     if (!parse) throw new Error(`No parser for ats_type "${school.ats_type}"`);
 
-    const jobs = parse(await fetchFeed(school.feed_url), school).filter((j) => j.url && j.externalId);
+    let jobs: ParsedJob[];
+    if (typeof parse === 'function') {
+      jobs = parse(await fetchFeed(school.feed_url), school);
+    } else {
+      const [known] = await pool.query<RowDataPacket[]>(
+        'SELECT external_id FROM jobs WHERE school_id = ?', [school.id]);
+      jobs = await parse.fetchJobs(school, {
+        knownIds: new Set(known.map((r) => r.external_id as string)),
+        userAgent: USER_AGENT,
+      });
+    }
+    jobs = jobs.filter((j) => j.url && j.externalId);
     stats.found = jobs.length;
 
     if (jobs.length === 0) {
@@ -113,6 +125,14 @@ async function importSchool(school: School) {
     const seenIds: string[] = [];
     for (const job of jobs) {
       seenIds.push(job.externalId);
+      if (job.partial) {
+        // Details were stored when the job first appeared; just mark it seen.
+        await pool.execute(
+          `UPDATE jobs SET title = ?, url = ?, last_seen_at = NOW(), expired_at = NULL
+           WHERE school_id = ? AND external_id = ?`,
+          [job.title.slice(0, 300), job.url, school.id, job.externalId]);
+        continue;
+      }
       const [res] = await pool.execute<ResultSetHeader>(
         `INSERT INTO jobs (school_id, external_id, slug, title, url, description_html, location, job_type,
            category, salary_min, salary_max, salary_period, posted_at, closes_at, first_seen_at, last_seen_at)
@@ -182,6 +202,7 @@ const [[totals]] = await pool.query<RowDataPacket[]>(
   'SELECT SUM(expired_at IS NULL) active, SUM(expired_at IS NOT NULL) expired FROM jobs');
 console.log(`\nClosed or delisted: ${closed.affectedRows}. Active jobs: ${totals.active ?? 0}, expired: ${totals.expired ?? 0}.`);
 if (failures) console.log(`${failures} school(s) failed. See ingest_runs.`);
+if (throttleStats.hits) console.log(`Workday asked us to slow down ${throttleStats.hits} time(s); pacing was reduced.`);
 
 // Feed health and alerts, after full imports only. An alert that can't be
 // sent is logged but doesn't fail the import.

@@ -13,6 +13,7 @@ A higher-ed job board built from schools' own hiring-system feeds.
 |---|---|---|
 | `peopleadmin` | `https://<host>/postings/all_jobs.atom` | Title, link, date, HTML description. Location comes from the school record. |
 | `interviewexchange` | `https://<sub>.interviewexchange.com/jobsrss.jsp?COMPANYID=N` | Adds job type, category, salary, location and close date. Title has " - School" appended (stripped). Description is truncated by the feed. |
+| `workday` | `https://<tenant>.<wdN>.myworkdayjobs.com/<Site>` | Uses the JSON API behind the career site. A shared portal is narrowed with the site's own filter parameters, e.g. `.../UW_Comprehensives?Institution=<id>`. Each job's details are fetched once, when it first appears; requests are 2 s apart and slow down further if Workday returns 429. A school's first import takes about 2 s per job, later runs only a few seconds. |
 
 Add a school: add an entry to `data/schools.json` and run the importer. Add a hiring system: write a parser in `importer/parsers/` and register it in `PARSERS` in `importer/import.ts`.
 

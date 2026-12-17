@@ -22,7 +22,22 @@ export interface ParsedJob {
   salaryPeriod: string | null;
   postedAt: Date | null;
   closesAt: Date | null;
+  /** Only title, url and last-seen are current; keep the stored details. */
+  partial?: boolean;
 }
 
 /** A parser turns a feed body into jobs. One per applicant tracking system. */
 export type Parser = (body: string, school: School) => ParsedJob[];
+
+/**
+ * For systems with an API instead of a feed (Workday): the parser fetches
+ * jobs itself. `knownIds` are the school's jobs already in the database, so
+ * it can skip re-fetching their details; it marks those jobs `partial`.
+ */
+export interface FetchContext {
+  knownIds: Set<string>;
+  userAgent: string;
+}
+export interface FetchingParser {
+  fetchJobs: (school: School, ctx: FetchContext) => Promise<ParsedJob[]>;
+}
