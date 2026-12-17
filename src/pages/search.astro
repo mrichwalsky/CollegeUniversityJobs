@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Search higher ed jobs" noindex>
+  <link slot="head" href="/pagefind/pagefind-ui.css" rel="stylesheet" />
+  <h1>Search jobs</h1>
+  <div id="search"></div>
+</Base>
+
+<!-- Pagefind runs in the browser against an index built at deploy time. No server. -->
+<script is:inline src="/pagefind/pagefind-ui.js"></script>
+<script is:inline>
+  const ui = new PagefindUI({
+    element: '#search',
+    showSubResults: false,
+    showImages: false,
+    resetStyles: false,
+    pageSize: 20,
+  });
+  const q = new URLSearchParams(location.search).get('q');
+  if (q) ui.triggerSearch(q);
+</script>
+
+<style is:global>
+  #search { --pagefind-ui-primary: #1f5fbf; --pagefind-ui-font: inherit; }
+</style>

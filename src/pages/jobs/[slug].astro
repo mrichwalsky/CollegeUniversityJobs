@@ -1,0 +1,81 @@
+---
+import Base from '../../layouts/Base.astro';
+import SchoolMark from '../../components/SchoolMark.astro';
+import { getData, formatSalary, formatDate, stateSlug, STATE_NAMES, type Job } from '../../lib/data';
+
+export async function getStaticPaths() {
+  const { jobs } = await getData();
+  return jobs.map((job) => ({ params: { slug: job.slug }, props: { job } }));
+}
+
+const { job } = Astro.props as { job: Job };
+const s = job.school;
+const salary = formatSalary(job);
+const stateName = s.state ? STATE_NAMES[s.state] ?? s.state : null;
+
+// Google for Jobs structured data. validThrough and baseSalary are only
+// included when the feed provides them.
+const jsonLd: Record<string, unknown> = {
+  '@context': 'https://schema.org/',
+  '@type': 'JobPosting',
+  title: job.title,
+  description: job.description_html ?? job.title,
+  datePosted: (job.posted_at ?? job.first_seen_at).toISOString(),
+  hiringOrganization: { '@type': 'CollegeOrUniversity', name: s.name, ...(s.website && { sameAs: s.website }) },
+  jobLocation: {
+    '@type': 'Place',
+    address: { '@type': 'PostalAddress', addressLocality: s.city, addressRegion: s.state, addressCountry: 'US' },
+  },
+  directApply: false,
+  url: job.url,
+};
+if (job.closes_at) jsonLd.validThrough = job.closes_at.toISOString();
+if (job.job_type) jsonLd.employmentType = job.job_type.toUpperCase().replace(/[^A-Z]+/g, '_');
+if (job.salary_min || job.salary_max) {
+  jsonLd.baseSalary = {
+    '@type': 'MonetaryAmount',
+    currency: 'USD',
+    value: { '@type': 'QuantitativeValue', minValue: job.salary_min, maxValue: job.salary_max, unitText: job.salary_period ?? 'YEAR' },
+  };
+}
+---
+<Base title={`${job.title} – ${s.name}`} description={`${job.title} at ${s.name}${job.location ? ` in ${job.location}` : ''}.`}>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
+
+  <article data-pagefind-body>
+    <a class="school" href={`/schools/${s.slug}/`} data-pagefind-ignore>
+      <SchoolMark name={s.name} favicon={s.favicon_url} size={28} />
+      <span data-pagefind-filter="School">{s.name}</span>
+    </a>
+    <h1 data-pagefind-meta="title">{job.title}</h1>
+
+    <dl class="facts" data-pagefind-ignore>
+      {job.location && <><dt>Location</dt><dd>{job.location}</dd></>}
+      {stateName && <span hidden data-pagefind-filter="State">{stateName}</span>}
+      {job.job_type && <><dt>Type</dt><dd data-pagefind-filter="Type">{job.job_type}</dd></>}
+      {job.category && <><dt>Category</dt><dd data-pagefind-filter="Category">{job.category}</dd></>}
+      {salary && <><dt>Pay</dt><dd>{salary}</dd></>}
+      {job.posted_at && <><dt>Posted</dt><dd>{formatDate(job.posted_at)}</dd></>}
+      {job.closes_at && <><dt>Closes</dt><dd>{formatDate(job.closes_at)}</dd></>}
+    </dl>
+
+    <a class="apply" data-pagefind-ignore href={job.url} rel="nofollow noopener" target="_blank">View and apply on {s.name}'s site</a>
+
+    {job.description_html && <div class="desc" set:html={job.description_html} />}
+  </article>
+
+  <p class="more">
+    More jobs at <a href={`/schools/${s.slug}/`}>{s.name}</a>
+    {stateName && <> · <a href={`/states/${stateSlug(s.state)}/`}>{stateName}</a></>}
+  </p>
+</Base>
+
+<style>
+  .school { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 600; margin-bottom: 12px; }
+  .facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 20px 0; }
+  dt { color: var(--muted); }
+  dd { margin: 0; }
+  .apply { display: inline-block; background: var(--accent); color: #fff; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-weight: 600; }
+  .desc { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .more { margin-top: 40px; color: var(--muted); }
+</style>

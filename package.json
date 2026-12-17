@@ -1,0 +1,28 @@
+{
+  "name": "collegejobs",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "db:schema": "tsx importer/schema.ts",
+    "import": "tsx importer/import.ts",
+    "dev": "astro dev",
+    "build": "astro build && pagefind --site dist",
+    "preview": "astro preview",
+    "refresh": "npm run import && npm run build"
+  },
+  "dependencies": {
+    "astro": "^5.16.0",
+    "@astrojs/sitemap": "^3.6.0",
+    "fast-xml-parser": "^5.3.0",
+    "mysql2": "^3.15.0",
+    "pagefind": "^1.4.0",
+    "sanitize-html": "^2.17.0",
+    "tsx": "^4.20.0"
+  },
+  "devDependencies": {
+    "@types/sanitize-html": "^2.16.0"
+  }
+}

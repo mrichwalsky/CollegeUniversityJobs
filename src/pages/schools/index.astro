@@ -1,0 +1,29 @@
+---
+import Base from '../../layouts/Base.astro';
+import SchoolMark from '../../components/SchoolMark.astro';
+import { getData } from '../../lib/data';
+
+const { schools } = await getData();
+---
+<Base title="Colleges and universities hiring now">
+  <h1>Schools</h1>
+  <p class="lede">{schools.length} schools with open positions.</p>
+  <ul class="schools">
+    {schools.map((s) => (
+      <li>
+        <SchoolMark name={s.name} favicon={s.favicon_url} />
+        <div>
+          <a href={`/schools/${s.slug}/`}>{s.name}</a>
+          <div class="meta">{[s.city, s.state].filter(Boolean).join(', ')} · {s.jobCount} jobs</div>
+        </div>
+      </li>
+    ))}
+  </ul>
+</Base>
+
+<style>
+  .schools { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  li { display: flex; gap: 12px; }
+  li a { font-weight: 600; text-decoration: none; }
+  .meta { color: var(--muted); font-size: 0.875rem; }
+</style>

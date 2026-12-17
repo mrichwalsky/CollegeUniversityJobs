@@ -1,0 +1,70 @@
+---
+interface Props {
+  title: string;
+  description?: string;
+  noindex?: boolean;
+}
+const { title, description = 'Search higher education jobs at colleges and universities, pulled straight from their hiring systems.', noindex = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <slot name="head" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="/">College &amp; University Careers</a>
+        <nav>
+          <a href="/search/">Search</a>
+          <a href="/schools/">Schools</a>
+          <a href="/states/">States</a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">Listings come from each school's public job feed. Always apply on the school's own site.</div>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --ink: #1c2430;
+    --muted: #5b6676;
+    --line: #e3e7ec;
+    --bg: #fafbfc;
+    --accent: #1f5fbf;
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.5;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  a { color: var(--accent); }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 20px; }
+  .site-header { background: #fff; border-bottom: 1px solid var(--line); }
+  .site-header .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+  .brand { font-weight: 700; color: var(--ink); text-decoration: none; }
+  nav a { margin-left: 18px; text-decoration: none; color: var(--muted); }
+  nav a:hover { color: var(--ink); }
+  main { padding: 32px 20px 64px; }
+  h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 28px; }
+  .site-footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 0.875rem; padding: 24px 0; }
+  .pill-list { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; }
+  .pill-list a { display: inline-block; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: #fff; text-decoration: none; color: var(--ink); font-size: 0.9rem; }
+  .pill-list a span { color: var(--muted); }
+</style>

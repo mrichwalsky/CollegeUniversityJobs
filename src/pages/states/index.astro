@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getData } from '../../lib/data';
+
+const { states } = await getData();
+---
+<Base title="Higher ed jobs by state">
+  <h1>Jobs by state</h1>
+  <ul class="pill-list">
+    {states.map((s) => <li><a href={`/states/${s.slug}/`}>{s.name} <span>{s.jobCount}</span></a></li>)}
+  </ul>
+</Base>

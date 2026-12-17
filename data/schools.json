@@ -1,0 +1,74 @@
+[
+  {
+    "slug": "central-state-university",
+    "name": "Central State University",
+    "city": "Wilberforce",
+    "state": "OH",
+    "website": "https://www.centralstate.edu",
+    "ats_type": "peopleadmin",
+    "feed_url": "https://careers.centralstate.edu/postings/all_jobs.atom"
+  },
+  {
+    "slug": "john-carroll-university",
+    "name": "John Carroll University",
+    "city": "University Heights",
+    "state": "OH",
+    "website": "https://jcu.edu",
+    "ats_type": "peopleadmin",
+    "feed_url": "https://jcu.peopleadmin.com/postings/all_jobs.atom"
+  },
+  {
+    "slug": "wright-state-university",
+    "name": "Wright State University",
+    "city": "Dayton",
+    "state": "OH",
+    "website": "https://www.wright.edu",
+    "ats_type": "peopleadmin",
+    "feed_url": "https://jobs.wright.edu/postings/all_jobs.atom"
+  },
+  {
+    "slug": "cleveland-state-university",
+    "name": "Cleveland State University",
+    "city": "Cleveland",
+    "state": "OH",
+    "website": "https://www.csuohio.edu",
+    "ats_type": "peopleadmin",
+    "feed_url": "https://hrjobs.csuohio.edu/postings/all_jobs.atom"
+  },
+  {
+    "slug": "fashion-institute-of-technology",
+    "name": "Fashion Institute of Technology",
+    "city": "New York",
+    "state": "NY",
+    "website": "https://www.fitnyc.edu",
+    "ats_type": "interviewexchange",
+    "feed_url": "https://fitnyc.interviewexchange.com/jobsrss.jsp?COMPANYID=391"
+  },
+  {
+    "slug": "empire-state-university",
+    "name": "Empire State University",
+    "city": "Saratoga Springs",
+    "state": "NY",
+    "website": "https://www.sunyempire.edu",
+    "ats_type": "interviewexchange",
+    "feed_url": "https://esc.interviewexchange.com/jobsrss.jsp?COMPANYID=397"
+  },
+  {
+    "slug": "franklin-and-marshall-college",
+    "name": "Franklin & Marshall College",
+    "city": "Lancaster",
+    "state": "PA",
+    "website": "https://www.fandm.edu",
+    "ats_type": "interviewexchange",
+    "feed_url": "https://fandm.interviewexchange.com/jobsrss.jsp?COMPANYID=293"
+  },
+  {
+    "slug": "massachusetts-college-of-liberal-arts",
+    "name": "Massachusetts College of Liberal Arts",
+    "city": "North Adams",
+    "state": "MA",
+    "website": "https://www.mcla.edu",
+    "ats_type": "interviewexchange",
+    "feed_url": "https://mcla.interviewexchange.com/jobsrss.jsp?COMPANYID=456"
+  }
+]

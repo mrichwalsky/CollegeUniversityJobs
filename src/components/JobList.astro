@@ -1,0 +1,37 @@
+---
+import type { Job } from '../lib/data';
+import { formatSalary, formatDate } from '../lib/data';
+import SchoolMark from './SchoolMark.astro';
+
+interface Props { jobs: Job[]; showSchool?: boolean }
+const { jobs, showSchool = true } = Astro.props;
+---
+<ul class="jobs">
+  {jobs.map((j) => {
+    const salary = formatSalary(j);
+    const meta = [j.location, j.job_type, salary].filter(Boolean);
+    return (
+      <li>
+        {showSchool && <SchoolMark name={j.school.name} favicon={j.school.favicon_url} />}
+        <div>
+          <a class="title" href={`/jobs/${j.slug}/`}>{j.title}</a>
+          {showSchool && <div class="school">{j.school.name}</div>}
+          <div class="meta">
+            {meta.join(' · ')}
+            {j.posted_at && <span class="date">Posted {formatDate(j.posted_at)}</span>}
+          </div>
+        </div>
+      </li>
+    );
+  })}
+</ul>
+
+<style>
+  .jobs { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+  li { display: flex; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .title { font-weight: 600; font-size: 1.05rem; text-decoration: none; }
+  .title:hover { text-decoration: underline; }
+  .school { color: var(--ink); font-size: 0.95rem; }
+  .meta { color: var(--muted); font-size: 0.875rem; }
+  .date { margin-left: 10px; }
+</style>
