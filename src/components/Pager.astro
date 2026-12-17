@@ -1,0 +1,24 @@
+---
+import type { Page } from 'astro';
+
+interface Props { page: Page<unknown> }
+const { page } = Astro.props;
+
+// Astro's pagination URLs don't always end in "/"; the site's do.
+const slash = (u: string | undefined) => (u ? (u.endsWith('/') ? u : `${u}/`) : undefined);
+const prev = slash(page.url.prev);
+const next = slash(page.url.next);
+---
+{page.lastPage > 1 && (
+  <nav class="pager" aria-label="Pages">
+    {prev ? <a href={prev} rel="prev">← Newer</a> : <span />}
+    <span class="where">Page {page.currentPage} of {page.lastPage}</span>
+    {next ? <a href={next} rel="next">Older →</a> : <span />}
+  </nav>
+)}
+
+<style>
+  .pager { display: flex; justify-content: space-between; align-items: center; margin: 24px 0; }
+  .pager a { padding: 8px 14px; border: 1px solid var(--line); border-radius: 8px; background: #fff; text-decoration: none; }
+  .where { color: var(--muted); font-size: 0.9rem; }
+</style>

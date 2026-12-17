@@ -1,0 +1,32 @@
+---
+import type { GetStaticPaths, Page } from 'astro';
+import Base from '../../../layouts/Base.astro';
+import JobList from '../../../components/JobList.astro';
+import Pager from '../../../components/Pager.astro';
+import { getData, type Job } from '../../../lib/data';
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const { states, jobs } = await getData();
+  return states.flatMap((s) => {
+    const stateJobs = jobs.filter((j) => j.school.state === s.code);
+    const schoolCount = new Set(stateJobs.map((j) => j.school.id)).size;
+    return paginate(stateJobs, {
+      params: { state: s.slug },
+      props: { name: s.name, schoolCount },
+      pageSize: 50,
+    });
+  });
+}) satisfies GetStaticPaths;
+
+const { page, name, schoolCount } = Astro.props as { page: Page<Job>; name: string; schoolCount: number };
+const suffix = page.currentPage > 1 ? ` (page ${page.currentPage})` : '';
+---
+<Base
+  title={`College and university jobs in ${name}${suffix}`}
+  description={`${page.total} higher ed jobs at ${schoolCount} colleges and universities in ${name}.`}
+>
+  <h1>Higher ed jobs in {name}</h1>
+  <p class="lede">{page.total} open positions at {schoolCount} schools.</p>
+  <JobList jobs={page.data} />
+  <Pager page={page} />
+</Base>

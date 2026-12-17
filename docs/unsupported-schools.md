@@ -1,16 +1,16 @@
 # Schools not imported yet
 
-Checked 2026-12-17 against the feed URLs the old WordPress site used. These either moved to another hiring system, need a parser we don't have yet, or no longer answer.
+Checked 2026-12-17 against the feed URLs the old WordPress site used. These either moved to another hiring system, need a parser we don't have yet, or no longer answer. PageUp rows were rechecked the same day: none of them still serve a usable PageUp listing.
 
 | School | Old feed type | Why | Old feed URL |
 |---|---|---|---|
-| Butler University | pageup | PageUp: no RSS found; needs a PageUp parser (old site scraped it) | https://careers.butler.edu/en-us/listing/ |
-| Colorado School of Mines | pageup | PageUp: no RSS found; needs a PageUp parser (old site scraped it) | https://jobs.mines.edu/cw/en-us/listing/ |
-| Michigan State University | pageup | PageUp: blocked or missing (HTTP 202) | https://careers.msu.edu/cw/en-us/listing/ |
-| Robert Morris University | pageup | PageUp: blocked or missing (HTTP 202) | https://careers.rmu.edu/cw/en-us/listing/ |
-| Texas Christian University | pageup | PageUp: blocked or missing (HTTP 404) | https://jobs.tcu.edu/en-us/listing/ |
-| University of Toledo | pageup | PageUp: no RSS found; needs a PageUp parser (old site scraped it) | https://careers.utoledo.edu/cw/en-us/latest_jobs.rss |
-| University of Wisconsin-Platteville | pageup | PageUp: blocked or missing (HTTP 429) | https://careers.uwplatt.edu/en-us/listing/ |
+| Butler University | pageup | Left PageUp: careers.butler.edu now redirects to an HR web page | https://careers.butler.edu/en-us/listing/ |
+| Colorado School of Mines | pageup | Left PageUp: now redirects to an HR portal page (hr.mines.edu) | https://jobs.mines.edu/cw/en-us/listing/ |
+| Michigan State University | pageup | New career platform behind AWS bot protection (WAF challenge); not importable | https://careers.msu.edu/cw/en-us/listing/ |
+| Robert Morris University | pageup | New career platform behind AWS bot protection (WAF challenge); not importable | https://careers.rmu.edu/cw/en-us/listing/ |
+| Texas Christian University | pageup | PageUp listing returns 404 | https://jobs.tcu.edu/en-us/listing/ |
+| University of Toledo | pageup | New career platform behind AWS bot protection (WAF challenge); not importable | https://careers.utoledo.edu/cw/en-us/latest_jobs.rss |
+| University of Wisconsin-Platteville | pageup | Moved to Workday (UW Comprehensives shared portal) | https://careers.uwplatt.edu/en-us/listing/ |
 | Allegheny College | other | URL no longer returns a feed | https://sites.allegheny.edu/hr/job_post/feed/ |
 | Blinn College | peopleadmin | Broken HTTPS (ERR_SSL_PACKET_LENGTH_TOO_LONG); site likely moved | https://employment.blinn.edu/postings/all_jobs.atom |
 | Champlain College | interviewexchange | HTTP 530 | https://champlain.interviewexchange.com/jobsrss.jsp?COMPANYID=570 |

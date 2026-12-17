@@ -1,0 +1,42 @@
+---
+import type { GetStaticPaths, Page } from 'astro';
+import Base from '../../../layouts/Base.astro';
+import JobList from '../../../components/JobList.astro';
+import Pager from '../../../components/Pager.astro';
+import SchoolMark from '../../../components/SchoolMark.astro';
+import { getData, type School, type Job } from '../../../lib/data';
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const { schools, jobs } = await getData();
+  return schools.flatMap((school) =>
+    paginate(jobs.filter((j) => j.school.id === school.id), {
+      params: { slug: school.slug },
+      props: { school },
+      pageSize: 50,
+    }),
+  );
+}) satisfies GetStaticPaths;
+
+const { page, school } = Astro.props as { page: Page<Job>; school: School };
+const place = [school.city, school.state].filter(Boolean).join(', ');
+const suffix = page.currentPage > 1 ? `, page ${page.currentPage}` : '';
+---
+<Base
+  title={`${school.name} jobs (${page.total} open${suffix})`}
+  description={`${page.total} open faculty and staff jobs at ${school.name}${place ? ` in ${place}` : ''}.`}
+>
+  <div class="head">
+    <SchoolMark name={school.name} favicon={school.favicon_url} size={48} />
+    <div>
+      <h1>{school.name} jobs</h1>
+      <p class="lede">{page.total} open positions{place && ` · ${place}`}</p>
+    </div>
+  </div>
+  <JobList jobs={page.data} showSchool={false} />
+  <Pager page={page} />
+</Base>
+
+<style>
+  .head { display: flex; gap: 16px; align-items: center; margin-bottom: 8px; }
+  .head .lede { margin: 0; }
+</style>
