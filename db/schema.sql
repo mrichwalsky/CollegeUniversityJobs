@@ -52,3 +52,12 @@ CREATE TABLE IF NOT EXISTS ingest_runs (
   KEY idx_school_started (school_id, started_at),
   CONSTRAINT fk_runs_school FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- One row per alert sent, so the same problems aren't re-sent every run.
+CREATE TABLE IF NOT EXISTS health_alerts (
+  id           INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  sent_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  fingerprint  CHAR(40)     NOT NULL,           -- sha1 of the problem list
+  problems     INT UNSIGNED NOT NULL,
+  body         TEXT         NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

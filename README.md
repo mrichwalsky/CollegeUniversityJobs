@@ -57,13 +57,30 @@ To update: `git pull`, then `./scripts/refresh.sh --install` if `package.json` c
 
 `scripts/refresh.sh` uses a lock so cron runs never overlap. If some schools fail it keeps going; if the import crashes (for example, bad database settings) or the build fails, it stops and leaves the live site as it was. It syncs with `rsync --delete-delay` so the live site is never half-empty.
 
-## Checking feed health
+## Feed health alerts
 
-```sql
--- Latest run per school, problems first
-SELECT s.name, r.status, r.items_found, r.created, r.expired, r.error, r.started_at
-FROM ingest_runs r
-JOIN schools s ON s.id = r.school_id
-WHERE r.id IN (SELECT MAX(id) FROM ingest_runs GROUP BY school_id)
-ORDER BY r.status = 'ok', s.name;
+After every full import the importer checks each school's recent runs and flags:
+
+| Problem | Meaning |
+|---|---|
+| Failing | The latest fetch errored (dead URL, moved hiring system, broken HTTPS). Says how long it's been failing. |
+| Returned no jobs | A feed that normally has jobs came back empty, so its jobs were kept (outage guard). |
+| Big drop | Jobs fell below 40% of the recent average (schools averaging 10+). |
+| Not checked | An active school hasn't been fetched in 24 hours. |
+
+An alert goes out when the set of problems **changes**, as a weekly reminder while anything is unresolved, and once when everything is healthy again. It doesn't repeat every 6 hours.
+
+Set any of these in `.env` (see `.env.example`):
+
+- **Email:** `ALERT_EMAIL_TO`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, optionally `ALERT_EMAIL_FROM`. Any SMTP service works (Postmark, Mailgun, SendGrid, SES...).
+- **Chat webhook:** `ALERT_WEBHOOK_URL` (Slack, Discord, Google Chat...).
+- **Cron monitor:** `HEALTHCHECK_URL`, e.g. a free [healthchecks.io](https://healthchecks.io) check. `refresh.sh` pings it at the start and end of each run (`/fail` if the run fails), so you hear about it if cron stops running entirely, which in-app alerts can't catch. Set the check's period to 6 hours.
+
+On the server:
+
+```bash
+./scripts/refresh.sh --health        # current status, sends nothing
+./scripts/refresh.sh --health-test   # send a test alert through the configured channels
 ```
+
+Run history is in the `ingest_runs` table; sent alerts are in `health_alerts`.

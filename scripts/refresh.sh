@@ -3,6 +3,9 @@
 #
 # One-time setup (and after pulling changes to package.json):
 #   ./scripts/refresh.sh --install
+# Feed health report / send a test alert:
+#   ./scripts/refresh.sh --health
+#   ./scripts/refresh.sh --health-test
 #
 # Cron, every 6 hours (Cloudways: Application > Cron Job Management):
 #   0 */6 * * * /home/SERVER.cloudwaysapps.com/APP/private_html/collegejobs/scripts/refresh.sh >> /home/SERVER.cloudwaysapps.com/APP/private_html/refresh.log 2>&1
@@ -41,6 +44,11 @@ if [ ! -x node_modules/.bin/astro ] || [ ! -x node_modules/.bin/tsx ]; then
   exit 1
 fi
 
+# Feed health report (--health) or a test alert (--health-test). Read-only
+# apart from sending the test; doesn't touch the site.
+if [ "${1:-}" = "--health" ]; then exec npm run --silent health; fi
+if [ "${1:-}" = "--health-test" ]; then exec npm run --silent health -- --test; fi
+
 # Never run two refreshes at once (a slow feed shouldn't stack up cron runs).
 # mkdir is atomic everywhere; a lock older than 2 hours is from a crashed run.
 if ! mkdir "$LOCK" 2>/dev/null; then
@@ -52,9 +60,22 @@ if ! mkdir "$LOCK" 2>/dev/null; then
     exit 0
   fi
 fi
-trap 'rm -rf "$LOCK"' EXIT
+# Optional "dead man's switch": an outside monitor (e.g. healthchecks.io)
+# that emails you if these pings stop, which catches cron itself dying.
+# Set HEALTHCHECK_URL in .env to turn it on.
+HEALTHCHECK_URL="$(grep -E '^HEALTHCHECK_URL=' .env 2>/dev/null | tail -1 | cut -d= -f2- | tr -d '"'"'"' ' || true)"
+ping_monitor() {
+  [ -n "$HEALTHCHECK_URL" ] && curl -fsS -m 10 --retry 3 -o /dev/null "${HEALTHCHECK_URL}$1" || true
+}
+finish() {
+  status=$?
+  rm -rf "$LOCK"
+  if [ "$status" -eq 0 ]; then ping_monitor ""; else ping_monitor "/fail"; fi
+}
+trap finish EXIT
 
 log "=== refresh start"
+ping_monitor "/start"
 
 # The importer exits 2 when some schools failed but the rest imported: keep
 # going so one dead feed doesn't freeze the site. Any other failure (bad

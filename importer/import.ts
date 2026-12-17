@@ -12,6 +12,7 @@ import type { Parser, School, ParsedJob } from './parsers/types.ts';
 import { peopleadmin } from './parsers/peopleadmin.ts';
 import { interviewexchange } from './parsers/interviewexchange.ts';
 import { syncLogos, type LogoSchool } from './logos.ts';
+import { checkHealth, maybeAlert, totals as healthTotals } from './health.ts';
 
 const PARSERS: Record<string, Parser> = { peopleadmin, interviewexchange };
 
@@ -150,6 +151,10 @@ async function importSchool(school: School) {
   return status;
 }
 
+// Create any missing tables (cheap and idempotent), so new tables from a
+// `git pull` exist without re-running the install step.
+await pool.query(readFileSync(new URL('../db/schema.sql', import.meta.url), 'utf8'));
+
 const schoolList = await syncSchools();
 
 const [schools] = await pool.query<(School & RowDataPacket)[]>(
@@ -177,6 +182,17 @@ const [[totals]] = await pool.query<RowDataPacket[]>(
   'SELECT SUM(expired_at IS NULL) active, SUM(expired_at IS NOT NULL) expired FROM jobs');
 console.log(`\nClosed or delisted: ${closed.affectedRows}. Active jobs: ${totals.active ?? 0}, expired: ${totals.expired ?? 0}.`);
 if (failures) console.log(`${failures} school(s) failed. See ingest_runs.`);
+
+// Feed health and alerts, after full imports only. An alert that can't be
+// sent is logged but doesn't fail the import.
+if (!onlySlug) {
+  try {
+    const problems = await checkHealth(pool);
+    console.log(await maybeAlert(pool, problems, await healthTotals(pool)));
+  } catch (e) {
+    console.log(`Health: could not send alert: ${e instanceof Error ? e.message : e}`);
+  }
+}
 
 await pool.end();
 // 2 = some schools failed (refresh.sh keeps going); a crash exits 1.
