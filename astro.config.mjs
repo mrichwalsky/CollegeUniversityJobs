@@ -1,8 +1,8 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
-import { existsSync } from 'node:fs';
+import { loadEnv } from './importer/env.ts';
 
-if (existsSync('.env')) process.loadEnvFile('.env');
+loadEnv(new URL('./.env', import.meta.url));
 
 // Static output: every page is rendered at build time from MariaDB.
 // SITE_URL must be the public address (used for canonical URLs, sitemap, JSON-LD).
