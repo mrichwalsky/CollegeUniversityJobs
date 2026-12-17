@@ -18,7 +18,7 @@ Add a school: add an entry to `data/schools.json` and run the importer. Add a hi
 
 ## Local development
 
-Requires Node 20.12+ and a MariaDB or MySQL database.
+Requires Node 20.5+ and a MariaDB or MySQL database.
 
 ```bash
 cp .env.example .env     # fill in DB_* and SITE_URL
@@ -31,26 +31,31 @@ npm run preview          # http://localhost:4321
 
 ## Deploying to Cloudways
 
-1. **Create an app** (PHP / Custom PHP). Note its folder name, shown in the app's details.
-2. **Create the database.** The app comes with one; take the credentials from *Application > Access Details > MySQL*.
-3. **Check Node** over SSH (master credentials): `node -v` must be 20.12 or newer.
-4. **Put the code in `private_html`** (not web-accessible):
+Tested on Node 20.5.1. SSH in as the **app user** (it owns `public_html`). Paths below use the form `/home/SERVER.cloudwaysapps.com/APP/`.
+
+1. **Create an app** (Custom PHP). Its database credentials are under *Application > Access Details > MySQL*.
+2. **Put the code in `private_html`** (not web-accessible) and configure it:
    ```bash
-   cd ~/applications/APPFOLDER/private_html
+   cd /home/SERVER.cloudwaysapps.com/APP/private_html
    git clone https://github.com/mrichwalsky/CollegeUniversityJobs.git collegejobs
    cd collegejobs
-   cp .env.example .env   # set DB_HOST=localhost, DB_NAME/USER/PASSWORD, SITE_URL
-   npm ci
-   npm run db:schema
-   ./scripts/refresh.sh   # import + build + publish to ../../public_html
+   cp .env.example .env   # DB_HOST=127.0.0.1, DB_NAME/USER/PASSWORD, SITE_URL
    ```
-5. **Schedule it** with Cloudways *Cron Job Management* (Advanced tab) or `crontab -e`:
+3. **Install and run:**
+   ```bash
+   ./scripts/refresh.sh --install   # npm packages + database tables
+   ./scripts/refresh.sh             # import + build + publish to ../../public_html
    ```
-   0 */6 * * * /home/master/applications/APPFOLDER/private_html/collegejobs/scripts/refresh.sh >> /home/master/applications/APPFOLDER/private_html/refresh.log 2>&1
+   Always go through the script rather than calling `npm` directly. The app user's home folder isn't writable, so the script keeps npm's cache and Astro's settings inside the project and turns off Astro telemetry.
+4. **Schedule it** in *Application > Cron Job Management*:
    ```
-6. **Purge Varnish** after the first deploy if pages look stale (*Application > Manage Services*).
+   0 */6 * * * /home/SERVER.cloudwaysapps.com/APP/private_html/collegejobs/scripts/refresh.sh >> /home/SERVER.cloudwaysapps.com/APP/private_html/refresh.log 2>&1
+   ```
+5. **Purge Varnish** after the first deploy if pages look stale (*Application > Manage Services*).
 
-`scripts/refresh.sh` uses a lock so cron runs never overlap. It keeps going if a school fails, never publishes a failed build, and syncs with `rsync --delete-delay` so the live site is never half-empty.
+To update: `git pull`, then `./scripts/refresh.sh --install` if `package.json` changed, then `./scripts/refresh.sh`.
+
+`scripts/refresh.sh` uses a lock so cron runs never overlap. If some schools fail it keeps going; if the import crashes (for example, bad database settings) or the build fails, it stops and leaves the live site as it was. It syncs with `rsync --delete-delay` so the live site is never half-empty.
 
 ## Checking feed health
 

@@ -163,4 +163,5 @@ console.log(`\nClosed or delisted: ${closed.affectedRows}. Active jobs: ${totals
 if (failures) console.log(`${failures} school(s) failed. See ingest_runs.`);
 
 await pool.end();
-process.exitCode = failures ? 1 : 0;
+// 2 = some schools failed (refresh.sh keeps going); a crash exits 1.
+process.exitCode = failures ? 2 : 0;
