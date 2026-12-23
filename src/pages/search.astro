@@ -1,26 +1,195 @@
 ---
 import Base from '../layouts/Base.astro';
+import JobList from '../components/JobList.astro';
 ---
 <Base title="Search higher ed jobs" noindex>
-  <link slot="head" href="/pagefind/pagefind-ui.css" rel="stylesheet" />
   <h1>Search jobs</h1>
-  <div id="search"></div>
+
+  <form id="search" role="search" action="/search/" method="get">
+    <div class="row">
+      <input type="search" name="q" placeholder="Job title, keyword, school or state" aria-label="Search jobs" autocomplete="off" />
+      <button type="submit">Search</button>
+    </div>
+    <div class="filters">
+      <label>State <select name="state" data-filter="State"><option value="">All states</option></select></label>
+      <label>School <select name="school" data-filter="School"><option value="">All schools</option></select></label>
+      <label>Job type <select name="type" data-filter="Type"><option value="">All types</option></select></label>
+      <label>Sort by <select name="sort"><option value="">Best match</option><option value="newest">Newest</option></select></label>
+    </div>
+    <p class="note" id="type-note" hidden>Some schools don't list a job type, so their jobs are hidden while this filter is on.</p>
+  </form>
+
+  <div class="status">
+    <p id="count" role="status">Loading jobs…</p>
+    <button type="button" id="clear" class="link" hidden>Clear all</button>
+  </div>
+  <div id="results"><JobList jobs={[]} /></div>
+  <button type="button" id="more" hidden>Show more jobs</button>
+
+  <noscript><p>Search needs JavaScript. You can still browse <a href="/schools/">by school</a> or <a href="/states/">by state</a>.</p></noscript>
 </Base>
 
-<!-- Pagefind runs in the browser against an index built at deploy time. No server. -->
-<script is:inline src="/pagefind/pagefind-ui.js"></script>
-<script is:inline>
-  const ui = new PagefindUI({
-    element: '#search',
-    showSubResults: false,
-    showImages: false,
-    resetStyles: false,
-    pageSize: 20,
-  });
-  const q = new URLSearchParams(location.search).get('q');
-  if (q) ui.triggerSearch(q);
+<!-- Pagefind runs in the browser against an index built at deploy time. No server.
+     The details shown for each job come from the job page (jobs/[slug].astro). -->
+<script is:inline type="module">
+  const PAGE = 20;
+  const form = document.getElementById('search');
+  const { q, sort } = form.elements;
+  const selects = [...form.querySelectorAll('[data-filter]')];
+  const list = document.querySelector('#results .jobs');
+  const count = document.getElementById('count');
+  const more = document.getElementById('more');
+  const clear = document.getElementById('clear');
+  const typeNote = document.getElementById('type-note');
+
+  let pagefind;
+  let results = [];
+  let shown = 0;
+  let run = 0; // newer searches cancel older ones
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
+
+  // Same markup as JobList.astro and SchoolMark.astro.
+  function jobRow({ url, meta }) {
+    let mark;
+    if (meta.logo) {
+      mark = el('img', 'mark');
+      Object.assign(mark, { src: meta.logo, alt: '', width: 32, height: 32, loading: 'lazy' });
+    } else {
+      mark = el('span', 'mark', meta.initials);
+      mark.style.cssText = 'width:32px;height:32px;font-size:12.8px';
+      mark.setAttribute('aria-hidden', 'true');
+    }
+    const title = el('a', 'title', meta.title);
+    title.href = url;
+    const facts = el('div', 'meta', [meta.place, meta.type, meta.pay].filter(Boolean).join(' · '));
+    if (meta.posted) facts.append(' ', el('span', 'date', `Posted ${meta.posted}`));
+    const body = el('div');
+    body.append(title, el('div', 'school', meta.school), facts);
+    const li = el('li');
+    li.append(mark, body);
+    return li;
+  }
+
+  function filtersExcept(skip) {
+    return Object.fromEntries(selects.filter((s) => s !== skip && s.value).map((s) => [s.dataset.filter, s.value]));
+  }
+
+  // Each menu lists what's available given the search and the other menus.
+  async function fillMenus(term, main) {
+    return Promise.all(selects.map(async (s) => {
+      const res = s.value ? await pagefind.search(term, { filters: filtersExcept(s) }) : main;
+      const counts = Object.entries(res.filters[s.dataset.filter] ?? {})
+        .filter(([name, n]) => n > 0 || name === s.value)
+        .sort(([a], [b]) => a.localeCompare(b));
+      if (s.value && !counts.some(([name]) => name === s.value)) counts.push([s.value, 0]);
+      return () => {
+        const keep = s.value;
+        s.replaceChildren(s.options[0], ...counts.map(([name, n]) => new Option(`${name} (${n.toLocaleString()})`, name)));
+        s.value = keep;
+      };
+    }));
+  }
+
+  async function showMore(id = run) {
+    more.disabled = true;
+    try {
+      const page = await Promise.all(results.slice(shown, shown + PAGE).map((r) => r.data()));
+      if (id !== run) return;
+      const rows = page.map(jobRow);
+      if (shown === 0) list.replaceChildren(...rows);
+      else {
+        list.append(...rows);
+        rows[0]?.querySelector('a').focus();
+      }
+      shown += page.length;
+      more.hidden = shown >= results.length;
+    } finally {
+      more.disabled = false;
+    }
+  }
+
+  async function search() {
+    const id = ++run;
+    const term = q.value.trim();
+    const params = new URLSearchParams([...new FormData(form)].filter(([, v]) => v.trim()));
+    history.replaceState(null, '', params.size ? `?${params}` : location.pathname);
+    clear.hidden = !params.size;
+    typeNote.hidden = !form.elements.type.value;
+    try {
+      const res = await pagefind.search(term || null, {
+        filters: filtersExcept(),
+        sort: sort.value === 'newest' || !term ? { date: 'desc' } : undefined,
+      });
+      const applyMenus = await fillMenus(term || null, res);
+      if (id !== run) return;
+      applyMenus.forEach((apply) => apply());
+      results = res.results;
+      shown = 0;
+      const n = results.length;
+      count.textContent = n
+        ? `${n.toLocaleString()} ${n === 1 ? 'job' : 'jobs'}${term ? ` for “${term}”` : ''}`
+        : `No jobs found${term ? ` for “${term}”` : ''}. Try fewer words or clear a filter.`;
+      await showMore(id);
+    } catch (e) {
+      if (id === run) failed(e);
+    }
+  }
+
+  function failed(e) {
+    console.error(e);
+    count.innerHTML = 'Search couldn’t load. Try reloading the page, or browse <a href="/schools/">by school</a> or <a href="/states/">by state</a>.';
+    more.hidden = true;
+  }
+
+  // Start from the address, so searches can be linked and shared.
+  const start = new URLSearchParams(location.search);
+  q.value = start.get('q') ?? '';
+  if (start.get('sort') === 'newest') sort.value = 'newest';
+  for (const s of selects) {
+    const v = start.get(s.name);
+    if (v) { s.add(new Option(v, v)); s.value = v; }
+  }
+
+  try {
+    pagefind = await import('/pagefind/pagefind.js');
+    await pagefind.init();
+    await pagefind.filters(); // without this, results come back with no filter counts
+    await search();
+
+    let timer;
+    q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(search, 250); });
+    form.addEventListener('change', (e) => { if (e.target !== q) search(); });
+    form.addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(timer); search(); });
+    more.addEventListener('click', () => showMore().catch(failed));
+    clear.addEventListener('click', () => {
+      q.value = '';
+      for (const s of [...selects, sort]) s.value = '';
+      search();
+      q.focus();
+    });
+  } catch (e) {
+    failed(e);
+  }
 </script>
 
-<style is:global>
-  #search { --pagefind-ui-primary: #1f5fbf; --pagefind-ui-font: inherit; }
+<style>
+  .row { display: flex; gap: 8px; margin-top: 16px; }
+  .row input { flex: 1; min-width: 0; padding: 12px 14px; font: inherit; border: 1px solid var(--line); border-radius: 8px; }
+  .row button { padding: 0 20px; font: inherit; border: 0; border-radius: 8px; background: var(--accent); color: #fff; cursor: pointer; }
+  .filters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 12px; }
+  .filters label { color: var(--muted); font-size: 0.875rem; min-width: 0; }
+  .filters select { display: block; width: 100%; min-height: 44px; margin-top: 4px; padding: 0 8px; font: inherit; font-size: 1rem; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+  @media (max-width: 640px) { .filters { grid-template-columns: 1fr 1fr; } }
+  .note { color: var(--muted); font-size: 0.875rem; margin: 8px 0 0; }
+  .status { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-top: 24px; }
+  .status p { margin: 0 0 12px; font-weight: 600; }
+  .link { border: 0; background: none; padding: 8px 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; }
+  #more { display: block; margin: 24px auto 0; min-height: 44px; padding: 0 24px; font: inherit; border: 1px solid var(--line); border-radius: 8px; background: #fff; cursor: pointer; }
+  #more[hidden], .link[hidden] { display: none; }
 </style>

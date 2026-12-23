@@ -26,12 +26,13 @@ const { jobs, showSchool = true } = Astro.props;
   })}
 </ul>
 
-<style>
+<!-- Global because the search page builds the same rows in the browser. -->
+<style is:global>
   .jobs { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
-  li { display: flex; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--line); }
-  .title { font-weight: 600; font-size: 1.05rem; text-decoration: none; }
-  .title:hover { text-decoration: underline; }
-  .school { color: var(--ink); font-size: 0.95rem; }
-  .meta { color: var(--muted); font-size: 0.875rem; }
-  .date { margin-left: 10px; }
+  .jobs li { display: flex; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .jobs .title { font-weight: 600; font-size: 1.05rem; text-decoration: none; }
+  .jobs .title:hover { text-decoration: underline; }
+  .jobs .school { color: var(--ink); font-size: 0.95rem; }
+  .jobs .meta { color: var(--muted); font-size: 0.875rem; }
+  .jobs .date { margin-left: 10px; }
 </style>

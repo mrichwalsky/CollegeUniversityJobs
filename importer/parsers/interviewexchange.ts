@@ -24,6 +24,15 @@ function cleanTitle(title: string, schoolName: string): string {
   return i > 0 ? title.slice(0, i).trim() : title.trim();
 }
 
+/**
+ * "Open until filled" jobs get a far-off placeholder close date (1 Jan 2050).
+ * Treat anything more than five years out as no close date.
+ */
+export function closeDate(value: unknown): Date | null {
+  const d = date(value);
+  return d && d.getTime() < Date.now() + 5 * 365 * 24 * 60 * 60 * 1000 ? d : null;
+}
+
 /** Drop the "Location / Category / Posted On" header and the "more..." link. */
 function cleanDescription(html: string): string {
   let out = html;
@@ -56,7 +65,7 @@ export const interviewexchange: Parser = (body, school) => {
       salaryMax: money(it.salary?.payTo),
       salaryPeriod: PERIODS[period] ?? null,
       postedAt: date(it.pubDate),
-      closesAt: date(it.endDate),
+      closesAt: closeDate(it.endDate),
     };
   });
 };
