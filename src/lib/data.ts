@@ -3,7 +3,7 @@
 import type { RowDataPacket } from 'mysql2';
 import { createPool } from '../../importer/db.ts';
 import { logoMap } from '../../importer/logos.ts';
-import { groupJobType, jobPlace, STATE_NAMES } from './normalize.ts';
+import { groupCategory, groupJobType, jobPlace, STATE_NAMES } from './normalize.ts';
 
 export interface School {
   id: number;
@@ -25,6 +25,7 @@ export interface Job {
   location: string | null;
   job_type: string | null;
   category: string | null;
+  category_group: string | null;
   salary_min: number | null;
   salary_max: number | null;
   salary_period: string | null;
@@ -80,6 +81,7 @@ async function load(): Promise<Dataset> {
     const jobs = jobRows.map((r) => ({
       ...r,
       job_type: groupJobType(r.job_type, r.title),
+      category_group: groupCategory(r.category),
       location: jobPlace(r.location, byId.get(r.school_id)!),
       salary_min: r.salary_min == null ? null : Number(r.salary_min),
       salary_max: r.salary_max == null ? null : Number(r.salary_max),
@@ -109,6 +111,9 @@ export function stateSlug(code: string | null): string | null {
   const name = STATE_NAMES[code] ?? code;
   return name.toLowerCase().replace(/[^a-z]+/g, '-');
 }
+
+/** "1 job", "2,400 jobs" */
+export const countOf = (n: number, word: string) => `${n.toLocaleString('en-US')} ${word}${n === 1 ? '' : 's'}`;
 
 export function formatSalary(j: Pick<Job, 'salary_min' | 'salary_max' | 'salary_period'>): string | null {
   if (j.salary_min == null && j.salary_max == null) return null;

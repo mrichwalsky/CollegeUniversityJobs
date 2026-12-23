@@ -1,0 +1,20 @@
+---
+import type { School } from '../lib/data';
+import { countOf } from '../lib/data';
+import SchoolMark from './SchoolMark.astro';
+interface Props { schools: School[] }
+---
+<ul class="schools schools--two plain">
+  {Astro.props.schools.map((s) => (
+    <li class="school">
+      <a href={`/schools/${s.slug}/`}>
+        <SchoolMark name={s.name} favicon={s.favicon_url} />
+        <span>
+          <span class="school-name">{s.name}</span>
+          <span class="school-place">{[s.city, s.state].filter(Boolean).join(', ')}</span>
+        </span>
+        <span class="school-count num">{countOf(s.jobCount, 'job')}</span>
+      </a>
+    </li>
+  ))}
+</ul>

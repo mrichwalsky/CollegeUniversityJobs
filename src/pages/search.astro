@@ -1,141 +1,359 @@
 ---
 import Base from '../layouts/Base.astro';
-import JobList from '../components/JobList.astro';
+import Icon from '../components/Icon.astro';
+import SearchBox from '../components/SearchBox.astro';
+import StateIndex from '../components/StateIndex.astro';
+
+const GROUPS = [
+  { key: 'State', param: 'state' },
+  { key: 'School', param: 'school' },
+  { key: 'Type', param: 'type' },
+  { key: 'Category', param: 'category' },
+];
+const BONES = [[46, 34], [62, 40], [30, 44], [74, 52], [52, 36], [40, 30]];
 ---
-<Base title="Search higher ed jobs" noindex>
-  <h1>Search jobs</h1>
+<Base title="Search higher ed jobs" noindex headerSearch={false}>
+  <h1 class="sr-only">Search jobs</h1>
+  <div class="search-top"><div class="wrap"><SearchBox id="q" /></div></div>
 
-  <form id="search" role="search" action="/search/" method="get">
-    <div class="row">
-      <input type="search" name="q" placeholder="Job title, keyword, school or state" aria-label="Search jobs" autocomplete="off" />
-      <button type="submit">Search</button>
-    </div>
-    <div class="filters">
-      <label>State <select name="state" data-filter="State"><option value="">All states</option></select></label>
-      <label>School <select name="school" data-filter="School"><option value="">All schools</option></select></label>
-      <label>Job type <select name="type" data-filter="Type"><option value="">All types</option></select></label>
-      <label>Sort by <select name="sort"><option value="">Best match</option><option value="newest">Newest</option></select></label>
-    </div>
-    <p class="note" id="type-note" hidden>Some schools don't list a job type, so their jobs are hidden while this filter is on.</p>
-  </form>
+  <div class="wrap search-layout">
+    <aside class="filters" id="filters" aria-labelledby="filters-h" hidden>
+      <div class="filters-bar">
+        <h2 id="filters-h" tabindex="-1">Filters</h2>
+        <button class="icon-btn" type="button" id="close-filters" aria-label="Close filters"><Icon name="close" /></button>
+      </div>
+      <div class="filters-body">
+        {GROUPS.map(({ key, param }) => (
+          <>
+            {key === 'Type' && <p class="filter-note">Some schools don’t list type or category. Choosing one below hides their jobs.</p>}
+            <fieldset class="filter-group" data-key={key} data-param={param}>
+              <legend>{key}</legend>
+              {key === 'School' && (
+                <>
+                  <label class="sr-only" for="find-school">Find a school</label>
+                  <input class="filter-find" id="find-school" type="text" placeholder="Find a school" autocomplete="off" />
+                </>
+              )}
+              <div class="options"></div>
+              {key === 'School' && <p class="muted small" id="no-school" hidden>No school by that name in these results.</p>}
+              <button class="text-btn show-all" type="button" hidden></button>
+            </fieldset>
+          </>
+        ))}
+      </div>
+      <div class="filters-foot">
+        <button class="text-btn clear-all" type="button">Clear all</button>
+        <button class="btn" type="button" id="show-results">Show results</button>
+      </div>
+    </aside>
 
-  <div class="status">
-    <p id="count" role="status">Loading jobs…</p>
-    <button type="button" id="clear" class="link" hidden>Clear all</button>
+    <section aria-label="Results">
+      <div class="results-head" id="head" hidden>
+        <div class="results-line">
+          <h2><span id="count" role="status" tabindex="-1"></span></h2>
+          <div class="results-tools">
+            <button class="btn btn--quiet open-filters" type="button" id="open-filters">
+              <Icon name="filter" />Filters<span class="count-badge" id="badge" hidden><span class="sr-only">, active: </span><span id="badge-n"></span></span>
+            </button>
+            <label class="sort" id="sort-label"><span>Sort by</span><select id="sort" aria-label="Sort by"><option value="">Best match</option><option value="newest">Newest</option></select></label>
+          </div>
+        </div>
+        <div class="chips" id="chips" hidden></div>
+      </div>
+
+      <div id="found" hidden>
+        <ul class="jobs plain" id="jobs"></ul>
+        <div class="more">
+          <p class="muted small num" id="shown"></p>
+          <button class="btn btn--quiet" type="button" id="more">Load more jobs</button>
+        </div>
+      </div>
+
+      <div id="empty" hidden>
+        <div class="message">
+          <h2>What kind of job are you looking for?</h2>
+          <p>Try a job title, a subject or a school name. You can also start from a state.</p>
+        </div>
+        <StateIndex />
+      </div>
+
+      <div id="loading" hidden>
+        <p class="muted" role="status" style="padding-bottom: 16px">Searching jobs…</p>
+        <ul class="jobs plain" aria-hidden="true">
+          {BONES.map(([a, b]) => (
+            <li class="job job--loading"><span class="mark"></span><div class="job-main"><span class="bone" style={`width: ${a}%`}></span><span class="bone" style={`width: ${b}%`}></span></div></li>
+          ))}
+        </ul>
+      </div>
+
+      <div id="none" hidden>
+        <div class="message">
+          <p id="too-narrow">Your filters may be too narrow. Remove one to see more jobs, or keep the filters and try a different word.</p>
+          <p id="no-word">Check the spelling, or try a broader word such as “nursing” or “admissions”.</p>
+        </div>
+        <h2 style="padding-bottom: 12px">Or browse by state</h2>
+        <StateIndex />
+      </div>
+
+      <div class="message" id="failed" role="alert" hidden>
+        <h2>Search didn’t load</h2>
+        <p>This is usually a dropped connection. Try again, or browse the same jobs by school or state.</p>
+        <div class="actions">
+          <button class="btn" type="button" id="retry">Try again</button>
+          <a class="btn btn--quiet" href="/schools/">Browse schools</a>
+          <a class="btn btn--quiet" href="/states/">Browse states</a>
+        </div>
+      </div>
+
+      <noscript>
+        <div class="message">
+          <h2>Search needs JavaScript</h2>
+          <p>It’s turned off in your browser. Every job is still here: browse by school or by state.</p>
+          <div class="actions">
+            <a class="btn" href="/schools/">Browse schools</a>
+            <a class="btn btn--quiet" href="/states/">Browse states</a>
+          </div>
+        </div>
+      </noscript>
+    </section>
   </div>
-  <div id="results"><JobList jobs={[]} /></div>
-  <button type="button" id="more" hidden>Show more jobs</button>
-
-  <noscript><p>Search needs JavaScript. You can still browse <a href="/schools/">by school</a> or <a href="/states/">by state</a>.</p></noscript>
 </Base>
 
 <!-- Pagefind runs in the browser against an index built at deploy time. No server.
      The details shown for each job come from the job page (jobs/[slug].astro). -->
 <script is:inline type="module">
   const PAGE = 20;
-  const form = document.getElementById('search');
-  const { q, sort } = form.elements;
-  const selects = [...form.querySelectorAll('[data-filter]')];
-  const list = document.querySelector('#results .jobs');
-  const count = document.getElementById('count');
-  const more = document.getElementById('more');
-  const clear = document.getElementById('clear');
-  const typeNote = document.getElementById('type-note');
+  const CUT = 6; // options listed per filter before "Show all"
+  const TYPES = ['Full-time', 'Part-time', 'Adjunct', 'Temporary/Contract'];
+  const $ = (id) => document.getElementById(id);
+  const q = $('q');
+  const sort = $('sort');
+  const sheet = $('filters');
+  const opener = $('open-filters');
+  const VIEWS = ['found', 'empty', 'loading', 'none', 'failed'];
 
-  let pagefind;
+  const groups = [...sheet.querySelectorAll('.filter-group')].map((node) => ({
+    node,
+    key: node.dataset.key,
+    param: node.dataset.param,
+    picked: new Set(),
+    options: [], // [name, count]
+    all: false,
+  }));
+
+  let index; // promise of the Pagefind module
   let results = [];
   let shown = 0;
   let run = 0; // newer searches cancel older ones
 
-  function el(tag, className, text) {
+  function el(tag, className, ...children) {
     const node = document.createElement(tag);
     if (className) node.className = className;
-    if (text) node.textContent = text;
+    node.append(...children.filter(Boolean));
     return node;
   }
 
-  // Same markup as JobList.astro and SchoolMark.astro.
-  function jobRow({ url, meta }) {
-    let mark;
-    if (meta.logo) {
-      mark = el('img', 'mark');
-      Object.assign(mark, { src: meta.logo, alt: '', width: 32, height: 32, loading: 'lazy' });
-    } else {
-      mark = el('span', 'mark', meta.initials);
-      mark.style.cssText = 'width:32px;height:32px;font-size:12.8px';
-      mark.setAttribute('aria-hidden', 'true');
+  function show(view) {
+    for (const v of VIEWS) $(v).hidden = v !== view;
+    $('head').hidden = view !== 'found' && view !== 'none';
+    if (view !== 'found' && view !== 'none') {
+      closeSheet();
+      sheet.hidden = true;
     }
-    const title = el('a', 'title', meta.title);
-    title.href = url;
-    const facts = el('div', 'meta', [meta.place, meta.type, meta.pay].filter(Boolean).join(' · '));
-    if (meta.posted) facts.append(' ', el('span', 'date', `Posted ${meta.posted}`));
-    const body = el('div');
-    body.append(title, el('div', 'school', meta.school), facts);
-    const li = el('li');
-    li.append(mark, body);
-    return li;
   }
 
-  function filtersExcept(skip) {
-    return Object.fromEntries(selects.filter((s) => s !== skip && s.value).map((s) => [s.dataset.filter, s.value]));
+  const plural = (n) => `${n.toLocaleString('en-US')} ${n === 1 ? 'job' : 'jobs'}`;
+  const active = () => groups.flatMap((g) => [...g.picked].map((name) => ({ g, name })));
+
+  function loadIndex() {
+    index ??= (async () => {
+      const pagefind = await import('/pagefind/pagefind.js');
+      await pagefind.init();
+      await pagefind.filters(); // without this, results come back with no filter counts
+      return pagefind;
+    })();
+    return index;
   }
 
-  // Each menu lists what's available given the search and the other menus.
-  async function fillMenus(term, main) {
-    return Promise.all(selects.map(async (s) => {
-      const res = s.value ? await pagefind.search(term, { filters: filtersExcept(s) }) : main;
-      const counts = Object.entries(res.filters[s.dataset.filter] ?? {})
-        .filter(([name, n]) => n > 0 || name === s.value)
-        .sort(([a], [b]) => a.localeCompare(b));
-      if (s.value && !counts.some(([name]) => name === s.value)) counts.push([s.value, 0]);
-      return () => {
-        const keep = s.value;
-        s.replaceChildren(s.options[0], ...counts.map(([name, n]) => new Option(`${name} (${n.toLocaleString()})`, name)));
-        s.value = keep;
-      };
-    }));
+  // ---------- Job rows: same markup as JobList.astro and SchoolMark.astro ----------
+
+  function titleText(title, term) {
+    const at = term ? title.toLowerCase().indexOf(term.toLowerCase()) : -1;
+    const caps = /[A-Z]{2}/.test(title) && title === title.toUpperCase();
+    if (at < 0) return el('span', caps && 'is-caps', title);
+    const end = at + term.length;
+    return el('span', caps && 'is-caps', title.slice(0, at), el('mark', '', title.slice(at, end)), title.slice(end));
+  }
+
+  function jobRow({ url, meta }) {
+    let logo;
+    if (meta.logo) logo = Object.assign(el('img'), { src: meta.logo, alt: '', width: 28, height: 28, loading: 'lazy' });
+    else logo = el('span', 'logo', meta.initials);
+    const mark = el('span', 'mark', logo);
+    mark.setAttribute('aria-hidden', 'true');
+
+    const link = el('a', '', titleText(meta.title, q.value.trim()));
+    link.href = url;
+    const facts = [meta.pay && el('span', 'job-pay', meta.pay), meta.type && el('span', '', meta.type), meta.category && el('span', '', meta.category)].filter(Boolean);
+    return el('li', 'job',
+      mark,
+      el('div', 'job-main',
+        el('h3', 'job-title', link),
+        el('p', 'job-where', el('span', 'job-school', meta.school), meta.place && el('span', 'job-place', meta.place)),
+        facts.length > 0 && el('p', 'job-facts', ...facts)),
+      meta.posted && el('p', 'job-date num', `Posted ${meta.posted}`));
   }
 
   async function showMore(id = run) {
+    const more = $('more');
     more.disabled = true;
     try {
       const page = await Promise.all(results.slice(shown, shown + PAGE).map((r) => r.data()));
       if (id !== run) return;
       const rows = page.map(jobRow);
-      if (shown === 0) list.replaceChildren(...rows);
+      if (shown === 0) $('jobs').replaceChildren(...rows);
       else {
-        list.append(...rows);
+        $('jobs').append(...rows);
         rows[0]?.querySelector('a').focus();
       }
-      shown += page.length;
+      shown += rows.length;
+      $('shown').textContent = `Showing ${shown.toLocaleString('en-US')} of ${results.length.toLocaleString('en-US')}`;
       more.hidden = shown >= results.length;
     } finally {
       more.disabled = false;
     }
   }
 
+  // ---------- Filters ----------
+
+  function filtersExcept(skip) {
+    return Object.fromEntries(groups.filter((g) => g !== skip && g.picked.size).map((g) => [g.key, { any: [...g.picked] }]));
+  }
+
+  function toggle(g, name) {
+    if (!g.picked.delete(name)) g.picked.add(name);
+    search();
+  }
+
+  function clearAll() {
+    for (const g of groups) g.picked.clear();
+    search();
+  }
+
+  function drawOptions(g) {
+    // Redrawing would drop keyboard focus from the box just ticked.
+    const focused = g.node.contains(document.activeElement) ? document.activeElement.value : null;
+    const find = g.key === 'School' ? $('find-school').value.trim().toLowerCase() : '';
+    const matches = g.options.filter(([name]) => name.toLowerCase().includes(find));
+    const cut = !g.all && !find && matches.length > CUT;
+    const list = cut ? matches.filter(([name], i) => i < CUT || g.picked.has(name)) : matches;
+    g.node.querySelector('.options').replaceChildren(...list.map(([name, n]) => {
+      const box = Object.assign(el('input'), { type: 'checkbox', value: name, checked: g.picked.has(name) });
+      box.addEventListener('change', () => toggle(g, name));
+      return el('label', 'check', box, el('span', '', name), el('span', 'num', n.toLocaleString('en-US')));
+    }));
+    const all = g.node.querySelector('.show-all');
+    all.hidden = !cut;
+    all.textContent = `Show all ${matches.length} ${g.key === 'School' ? 'schools' : 'states'}`;
+    if (g.key === 'School') $('no-school').hidden = matches.length > 0;
+    g.node.hidden = g.options.length === 0;
+    if (focused) [...g.node.querySelectorAll('.options input')].find((b) => b.value === focused)?.focus();
+  }
+
+  function drawChips() {
+    const chips = active().map(({ g, name }) => {
+      const x = $('close-filters').querySelector('svg').cloneNode(true);
+      const chip = el('button', 'chip', el('span', 'sr-only', 'Remove filter: '), name, x);
+      chip.type = 'button';
+      chip.addEventListener('click', () => { toggle(g, name); $('count').focus(); });
+      return chip;
+    });
+    const clear = el('button', 'text-btn', 'Clear all');
+    clear.type = 'button';
+    clear.addEventListener('click', () => { clearAll(); q.focus(); });
+    $('chips').hidden = $('badge').hidden = chips.length === 0;
+    $('chips').replaceChildren(...chips, clear);
+    $('badge-n').textContent = chips.length;
+  }
+
+  // On phones the filters are a full-screen dialog; on desktop, a side column.
+  function openSheet() {
+    sheet.classList.add('is-open');
+    sheet.setAttribute('role', 'dialog');
+    sheet.setAttribute('aria-modal', 'true');
+    $('close-filters').focus();
+  }
+
+  function closeSheet() {
+    if (!sheet.classList.contains('is-open')) return;
+    sheet.classList.remove('is-open');
+    sheet.removeAttribute('role');
+    sheet.removeAttribute('aria-modal');
+    opener.focus();
+  }
+
+  sheet.addEventListener('keydown', (e) => {
+    if (!sheet.classList.contains('is-open')) return;
+    if (e.key === 'Escape') closeSheet();
+    if (e.key !== 'Tab') return;
+    const stops = [...sheet.querySelectorAll('button, input')].filter((x) => x.offsetParent);
+    const [first, last] = [stops[0], stops.at(-1)];
+    if (e.shiftKey && e.target === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && e.target === last) { e.preventDefault(); first.focus(); }
+  });
+
+  // ---------- Search ----------
+
   async function search() {
     const id = ++run;
     const term = q.value.trim();
-    const params = new URLSearchParams([...new FormData(form)].filter(([, v]) => v.trim()));
+    const picked = active();
+    const params = new URLSearchParams([
+      ...(term ? [['q', term]] : []),
+      ...picked.map(({ g, name }) => [g.param, name]),
+      ...(sort.value ? [['sort', sort.value]] : []),
+    ]);
     history.replaceState(null, '', params.size ? `?${params}` : location.pathname);
-    clear.hidden = !params.size;
-    typeNote.hidden = !form.elements.type.value;
+    if (!term && !picked.length) return show('empty');
+    if ($('head').hidden) show('loading');
+
     try {
-      const res = await pagefind.search(term || null, {
+      const pagefind = await loadIndex();
+      const main = pagefind.search(term || null, {
         filters: filtersExcept(),
         sort: sort.value === 'newest' || !term ? { date: 'desc' } : undefined,
       });
-      const applyMenus = await fillMenus(term || null, res);
+      // What the words alone match: sets which options are listed, and their order.
+      const base = picked.length ? pagefind.search(term || null) : main;
+      // Each filter's counts allow for the other filters, but not its own.
+      const counts = groups.map((g) => (g.picked.size ? pagefind.search(term || null, { filters: filtersExcept(g) }) : main));
+      const [res, all, ...facets] = await Promise.all([main, base, ...counts]);
       if (id !== run) return;
-      applyMenus.forEach((apply) => apply());
+
+      groups.forEach((g, i) => {
+        const total = all.filters[g.key] ?? {};
+        const now = facets[i].filters[g.key] ?? {};
+        g.options = [...new Set([...Object.keys(total).filter((name) => total[name] > 0), ...g.picked])]
+          .sort((a, b) => (g.key === 'Type' ? TYPES.indexOf(a) - TYPES.indexOf(b) : (total[b] ?? 0) - (total[a] ?? 0) || a.localeCompare(b)))
+          .map((name) => [name, now[name] ?? 0]);
+        drawOptions(g);
+      });
+      drawChips();
+
       results = res.results;
       shown = 0;
       const n = results.length;
-      count.textContent = n
-        ? `${n.toLocaleString()} ${n === 1 ? 'job' : 'jobs'}${term ? ` for “${term}”` : ''}`
-        : `No jobs found${term ? ` for “${term}”` : ''}. Try fewer words or clear a filter.`;
-      await showMore(id);
+      const words = term ? ` for “${term}”` : '';
+      if (n) await showMore(id);
+      if (id !== run) return;
+      $('count').textContent = n ? plural(n) + words : `No jobs${words}${picked.length ? ' with these filters' : ''}`;
+      $('show-results').textContent = n ? `Show ${plural(n)}` : 'Show results';
+      $('too-narrow').hidden = all.results.length === 0;
+      $('no-word').hidden = all.results.length > 0;
+      $('sort-label').hidden = n === 0;
+      opener.hidden = all.results.length === 0;
+      show(n ? 'found' : 'none');
+      sheet.hidden = all.results.length === 0;
     } catch (e) {
       if (id === run) failed(e);
     }
@@ -143,53 +361,33 @@ import JobList from '../components/JobList.astro';
 
   function failed(e) {
     console.error(e);
-    count.innerHTML = 'Search couldn’t load. Try reloading the page, or browse <a href="/schools/">by school</a> or <a href="/states/">by state</a>.';
-    more.hidden = true;
+    show('failed');
+  }
+
+  let timer;
+  q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(search, 250); });
+  q.form.addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(timer); search(); });
+  sort.addEventListener('change', search);
+  $('more').addEventListener('click', () => showMore().catch(failed));
+  $('retry').addEventListener('click', () => location.reload());
+  opener.addEventListener('click', openSheet);
+  $('close-filters').addEventListener('click', closeSheet);
+  $('show-results').addEventListener('click', closeSheet);
+  sheet.querySelector('.clear-all').addEventListener('click', clearAll);
+  $('find-school').addEventListener('input', () => drawOptions(groups.find((g) => g.key === 'School')));
+  for (const g of groups) {
+    g.node.querySelector('.show-all').addEventListener('click', () => {
+      g.all = true;
+      drawOptions(g);
+      g.node.querySelectorAll('.options input')[CUT]?.focus();
+    });
   }
 
   // Start from the address, so searches can be linked and shared.
   const start = new URLSearchParams(location.search);
   q.value = start.get('q') ?? '';
-  if (start.get('sort') === 'newest') sort.value = 'newest';
-  for (const s of selects) {
-    const v = start.get(s.name);
-    if (v) { s.add(new Option(v, v)); s.value = v; }
-  }
-
-  try {
-    pagefind = await import('/pagefind/pagefind.js');
-    await pagefind.init();
-    await pagefind.filters(); // without this, results come back with no filter counts
-    await search();
-
-    let timer;
-    q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(search, 250); });
-    form.addEventListener('change', (e) => { if (e.target !== q) search(); });
-    form.addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(timer); search(); });
-    more.addEventListener('click', () => showMore().catch(failed));
-    clear.addEventListener('click', () => {
-      q.value = '';
-      for (const s of [...selects, sort]) s.value = '';
-      search();
-      q.focus();
-    });
-  } catch (e) {
-    failed(e);
-  }
+  sort.value = start.get('sort') === 'newest' ? 'newest' : '';
+  for (const g of groups) for (const name of start.getAll(g.param)) g.picked.add(name);
+  search();
+  loadIndex().catch(() => {}); // get ready while the visitor types
 </script>
-
-<style>
-  .row { display: flex; gap: 8px; margin-top: 16px; }
-  .row input { flex: 1; min-width: 0; padding: 12px 14px; font: inherit; border: 1px solid var(--line); border-radius: 8px; }
-  .row button { padding: 0 20px; font: inherit; border: 0; border-radius: 8px; background: var(--accent); color: #fff; cursor: pointer; }
-  .filters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 12px; }
-  .filters label { color: var(--muted); font-size: 0.875rem; min-width: 0; }
-  .filters select { display: block; width: 100%; min-height: 44px; margin-top: 4px; padding: 0 8px; font: inherit; font-size: 1rem; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 8px; }
-  @media (max-width: 640px) { .filters { grid-template-columns: 1fr 1fr; } }
-  .note { color: var(--muted); font-size: 0.875rem; margin: 8px 0 0; }
-  .status { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-top: 24px; }
-  .status p { margin: 0 0 12px; font-weight: 600; }
-  .link { border: 0; background: none; padding: 8px 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; }
-  #more { display: block; margin: 24px auto 0; min-height: 44px; padding: 0 24px; font: inherit; border: 1px solid var(--line); border-radius: 8px; background: #fff; cursor: pointer; }
-  #more[hidden], .link[hidden] { display: none; }
-</style>

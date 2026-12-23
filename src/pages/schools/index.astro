@@ -1,29 +1,83 @@
 ---
 import Base from '../../layouts/Base.astro';
-import SchoolMark from '../../components/SchoolMark.astro';
-import { getData } from '../../lib/data';
+import Icon from '../../components/Icon.astro';
+import SchoolList from '../../components/SchoolList.astro';
+import { getData, STATE_NAMES, type School } from '../../lib/data';
 
 const { schools } = await getData();
+
+function groupBy(label: (s: School) => string): [string, School[]][] {
+  const groups = new Map<string, School[]>();
+  for (const s of schools) groups.set(label(s), [...(groups.get(label(s)) ?? []), s]);
+  return [...groups].sort(([a], [b]) => a.localeCompare(b));
+}
+const views = {
+  letter: groupBy((s) => s.name.replace(/^The /, '')[0].toUpperCase()),
+  state: groupBy((s) => (s.state ? STATE_NAMES[s.state] ?? s.state : 'Other')),
+};
 ---
 <Base title="Colleges and universities hiring now">
-  <h1>Schools</h1>
-  <p class="lede">{schools.length} schools with open positions.</p>
-  <ul class="schools">
-    {schools.map((s) => (
-      <li>
-        <SchoolMark name={s.name} favicon={s.favicon_url} />
-        <div>
-          <a href={`/schools/${s.slug}/`}>{s.name}</a>
-          <div class="meta">{[s.city, s.state].filter(Boolean).join(', ')} · {s.jobCount} jobs</div>
+  <div class="wrap">
+    <div class="page-head">
+      <h1>Schools</h1>
+      <p class="muted" id="count" role="status">{schools.length} schools with open jobs</p>
+    </div>
+    <div class="dir-tools" id="tools" hidden>
+      <div class="search">
+        <div class="search-field">
+          <Icon name="search" />
+          <label class="sr-only" for="find">Find a school by name, city or state</label>
+          <input id="find" type="search" placeholder="Find a school" autocomplete="off" />
         </div>
-      </li>
+      </div>
+      <fieldset class="segment">
+        <legend>Group by</legend>
+        <label><input type="radio" name="group" value="letter" checked />Name</label>
+        <label><input type="radio" name="group" value="state" />State</label>
+      </fieldset>
+    </div>
+    {Object.entries(views).map(([view, groups]) => (
+      <div data-view={view} hidden={view !== 'letter'}>
+        {groups.map(([label, list]) => (
+          <section class="dir-group" data-label={view === 'state' ? label : ''}>
+            <h2>{label}</h2>
+            <SchoolList schools={list} />
+          </section>
+        ))}
+      </div>
     ))}
-  </ul>
+    <p class="message" id="none" hidden>No school by that name here. Try fewer letters, or a city or state.</p>
+  </div>
 </Base>
 
-<style>
-  .schools { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
-  li { display: flex; gap: 12px; }
-  li a { font-weight: 600; text-decoration: none; }
-  .meta { color: var(--muted); font-size: 0.875rem; }
-</style>
+<script>
+  const find = document.querySelector<HTMLInputElement>('#find')!;
+  const tools = document.querySelector<HTMLElement>('#tools')!;
+  const count = document.querySelector<HTMLElement>('#count')!;
+  const allSchools = count.textContent;
+
+  function update() {
+    const view = tools.querySelector<HTMLInputElement>('input[name=group]:checked')!.value;
+    const words = find.value.trim().toLowerCase().split(/\s+/);
+    let shown = 0;
+    for (const div of document.querySelectorAll<HTMLElement>('[data-view]')) {
+      div.hidden = div.dataset.view !== view;
+      if (div.hidden) continue;
+      for (const group of div.querySelectorAll<HTMLElement>('.dir-group')) {
+        let any = false;
+        for (const li of group.querySelectorAll<HTMLElement>('.school')) {
+          const text = `${li.querySelector('.school-name')!.textContent} ${li.querySelector('.school-place')!.textContent} ${group.dataset.label}`.toLowerCase();
+          li.hidden = !words.every((w) => text.includes(w));
+          if (!li.hidden) { any = true; shown++; }
+        }
+        group.hidden = !any;
+      }
+    }
+    count.textContent = find.value.trim() ? `${shown} ${shown === 1 ? 'school' : 'schools'} found` : allSchools;
+    document.querySelector<HTMLElement>('#none')!.hidden = shown > 0;
+  }
+
+  tools.hidden = false;
+  tools.addEventListener('input', update);
+  update(); // browsers may restore the box's text on Back
+</script>

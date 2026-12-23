@@ -1,38 +1,35 @@
 ---
+// search.astro builds the same rows in the browser; keep the two in step.
 import type { Job } from '../lib/data';
 import { formatSalary, formatDate } from '../lib/data';
+import { isCaps } from '../lib/normalize';
 import SchoolMark from './SchoolMark.astro';
 
 interface Props { jobs: Job[]; showSchool?: boolean }
 const { jobs, showSchool = true } = Astro.props;
 ---
-<ul class="jobs">
+<ul class="jobs plain">
   {jobs.map((j) => {
-    const salary = formatSalary(j);
-    const meta = [j.location, j.job_type, salary].filter(Boolean);
+    const pay = formatSalary(j);
     return (
-      <li>
+      <li class:list={['job', !showSchool && 'job--plain']}>
         {showSchool && <SchoolMark name={j.school.name} favicon={j.school.favicon_url} />}
-        <div>
-          <a class="title" href={`/jobs/${j.slug}/`}>{j.title}</a>
-          {showSchool && <div class="school">{j.school.name}</div>}
-          <div class="meta">
-            {meta.join(' · ')}
-            {j.posted_at && <span class="date">Posted {formatDate(j.posted_at)}</span>}
-          </div>
+        <div class="job-main">
+          <h3 class="job-title"><a href={`/jobs/${j.slug}/`}><span class:list={[isCaps(j.title) && 'is-caps']}>{j.title}</span></a></h3>
+          <p class="job-where">
+            {showSchool && <span class="job-school">{j.school.name}</span>}
+            {j.location && <span class="job-place">{j.location}</span>}
+          </p>
+          {(pay || j.job_type || j.category_group) && (
+            <p class="job-facts">
+              {pay && <span class="job-pay">{pay}</span>}
+              {j.job_type && <span>{j.job_type}</span>}
+              {j.category_group && <span>{j.category_group}</span>}
+            </p>
+          )}
         </div>
+        {j.posted_at && <p class="job-date num">Posted {formatDate(j.posted_at)}</p>}
       </li>
     );
   })}
 </ul>
-
-<!-- Global because the search page builds the same rows in the browser. -->
-<style is:global>
-  .jobs { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
-  .jobs li { display: flex; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--line); }
-  .jobs .title { font-weight: 600; font-size: 1.05rem; text-decoration: none; }
-  .jobs .title:hover { text-decoration: underline; }
-  .jobs .school { color: var(--ink); font-size: 0.95rem; }
-  .jobs .meta { color: var(--muted); font-size: 0.875rem; }
-  .jobs .date { margin-left: 10px; }
-</style>
