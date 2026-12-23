@@ -54,7 +54,23 @@ Tested on Node 20.5.1. SSH in as the **app user** (it owns `public_html`). Paths
    ```
 5. **Purge Varnish** after the first deploy if pages look stale (*Application > Manage Services*).
 
-To update: `git pull`, then `./scripts/refresh.sh --install` if `package.json` changed, then `./scripts/refresh.sh`.
+### Updating the live site
+
+Merging to `main` updates it: the **Deploy** action (`.github/workflows/deploy.yml`) signs in to the server, gets the new code, installs packages if they changed, then rebuilds and publishes. You can also start it by hand under *Actions > Deploy > Run workflow*. Changes to documentation alone don't deploy.
+
+The server must be set up first (steps 1-3 above). Then, on GitHub, create an environment named `live` (*Settings > Environments*), limit it to the `main` branch, and add these secrets from *Application > Access Details* in Cloudways:
+
+| Secret | Value |
+|---|---|
+| `SSH_HOST` | Server's public IP |
+| `SSH_USERNAME` | Application username (not the master user) |
+| `SSH_PASSWORD` | Application password |
+
+Optional environment *variables*: `APP_DIR`, the project's full path on the server if it isn't `private_html/collegejobs`; and `SSH_KNOWN_HOSTS`, the output of `ssh-keyscan <server IP>`, so the action refuses to send the password to any other server.
+
+A deploy doesn't fetch job feeds; cron does. Files changed by hand on the server are set aside with `git stash`, not deleted. This repo is public, so its action logs are too.
+
+To update by hand instead: `git pull`, then `./scripts/refresh.sh --install` if `package.json` changed, then `./scripts/refresh.sh` (or `--build` to skip fetching feeds).
 
 `scripts/refresh.sh` uses a lock so cron runs never overlap. If some schools fail it keeps going; if the import crashes (for example, bad database settings) or the build fails, it stops and leaves the live site as it was. It syncs with `rsync --delete-delay` so the live site is never half-empty.
 
