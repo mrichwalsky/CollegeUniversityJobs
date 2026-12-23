@@ -9,6 +9,16 @@
     "feed_url": "https://jobs.ashland.edu/postings/all_jobs.atom"
   },
   {
+    "slug": "athens-state-university",
+    "name": "Athens State University",
+    "city": "Athens",
+    "state": "AL",
+    "website": "https://www.athens.edu",
+    "favicon_url": "https://www.athens.edu/wp-content/uploads/2021/01/cropped-AthensState.SHIELD.Blue-icon-180x180.png",
+    "ats_type": "peopleadmin",
+    "feed_url": "https://jobs.athens.edu/postings/all_jobs.atom"
+  },
+  {
     "slug": "berry-college",
     "name": "Berry College",
     "city": "Mount Berry",
@@ -36,6 +46,16 @@
     "feed_url": "https://www.jobs.cmich.edu/postings/all_jobs.atom"
   },
   {
+    "slug": "central-ohio-technical-college",
+    "name": "Central Ohio Technical College",
+    "city": "Newark",
+    "state": "OH",
+    "website": "https://www.cotc.edu",
+    "favicon_url": "https://www.cotc.edu/sites/default/themes/dtheme/icons/apple-touch-icon.png",
+    "ats_type": "peopleadmin",
+    "feed_url": "https://jobs.cotc.edu/postings/all_jobs.atom"
+  },
+  {
     "slug": "central-state-university",
     "name": "Central State University",
     "city": "Wilberforce",
@@ -46,6 +66,26 @@
     "feed_url": "https://careers.centralstate.edu/postings/all_jobs.atom"
   },
   {
+    "slug": "christopher-newport-university",
+    "name": "Christopher Newport University",
+    "city": "Newport News",
+    "state": "VA",
+    "website": "https://cnu.edu",
+    "favicon_url": "https://cnu.edu/favicon.ico",
+    "ats_type": "peopleadmin",
+    "feed_url": "https://jobs.cnu.edu/postings/all_jobs.atom"
+  },
+  {
+    "slug": "city-college-of-san-francisco",
+    "name": "City College of San Francisco",
+    "city": "San Francisco",
+    "state": "CA",
+    "website": "https://www.ccsf.edu",
+    "favicon_url": "https://www.ccsf.edu/themes/custom/ccsf/favicon.ico",
+    "ats_type": "peopleadmin",
+    "feed_url": "https://jobs.ccsf.edu/postings/all_jobs.atom"
+  },
+  {
     "slug": "cleveland-state-university",
     "name": "Cleveland State University",
     "city": "Cleveland",
@@ -54,6 +94,16 @@
     "favicon_url": "https://www.csuohio.edu/sites/all/themes/csu/favicon.ico",
     "ats_type": "peopleadmin",
     "feed_url": "https://hrjobs.csuohio.edu/postings/all_jobs.atom"
+  },
+  {
+    "slug": "college-of-the-mainland",
+    "name": "College of the Mainland",
+    "city": "Texas City",
+    "state": "TX",
+    "website": "https://www.com.edu",
+    "favicon_url": "https://www.com.edu/favicon.ico",
+    "ats_type": "peopleadmin",
+    "feed_url": "https://jobs.com.edu/postings/all_jobs.atom"
   },
   {
     "slug": "college-of-wooster",
@@ -176,6 +226,16 @@
     "feed_url": "https://immaculata.interviewexchange.com/jobsrss.jsp?COMPANYID=534"
   },
   {
+    "slug": "indiana-state-university",
+    "name": "Indiana State University",
+    "city": "Terre Haute",
+    "state": "IN",
+    "website": "https://www.indianastate.edu",
+    "favicon_url": "https://www.indianastate.edu/themes/isu/favicons/favicon-32x32.png",
+    "ats_type": "peopleadmin",
+    "feed_url": "https://jobs.indstate.edu/postings/all_jobs.atom"
+  },
+  {
     "slug": "john-carroll-university",
     "name": "John Carroll University",
     "city": "University Heights",
@@ -184,6 +244,26 @@
     "favicon_url": "https://www.jcu.edu/themes/upward/favicon.ico",
     "ats_type": "peopleadmin",
     "feed_url": "https://jcu.peopleadmin.com/postings/all_jobs.atom"
+  },
+  {
+    "slug": "lincoln-memorial-university",
+    "name": "Lincoln Memorial University",
+    "city": "Harrogate",
+    "state": "TN",
+    "website": "https://www.lmunet.edu",
+    "favicon_url": "https://www.lmunet.edu/favicon.ico",
+    "ats_type": "peopleadmin",
+    "feed_url": "https://careers.lmunet.edu/postings/all_jobs.atom"
+  },
+  {
+    "slug": "linn-benton-community-college",
+    "name": "Linn-Benton Community College",
+    "city": "Albany",
+    "state": "OR",
+    "website": "https://www.linnbenton.edu",
+    "favicon_url": "https://www.linnbenton.edu/_resources/images/_system/logos/favicon.ico",
+    "ats_type": "peopleadmin",
+    "feed_url": "https://www.jobs.linnbenton.edu/postings/all_jobs.atom"
   },
   {
     "slug": "marietta-college",
@@ -232,6 +312,16 @@
     "feed_url": "https://jobs.millersville.edu/postings/all_jobs.atom"
   },
   {
+    "slug": "montana-state-university",
+    "name": "Montana State University",
+    "city": "Bozeman",
+    "state": "MT",
+    "website": "https://www.montana.edu",
+    "favicon_url": "https://www.montana.edu/favicon.ico",
+    "ats_type": "peopleadmin",
+    "feed_url": "https://jobs.montana.edu/postings/all_jobs.atom"
+  },
+  {
     "slug": "moraine-valley-community-college",
     "name": "Moraine Valley Community College",
     "city": "Palos Hills",
@@ -250,6 +340,16 @@
     "feed_url": "https://mwcc.interviewexchange.com/jobsrss.jsp?COMPANYID=532"
   },
   {
+    "slug": "north-carolina-a-and-t-state-university",
+    "name": "North Carolina A&T State University",
+    "city": "Greensboro",
+    "state": "NC",
+    "website": "https://www.ncat.edu",
+    "favicon_url": "https://www.ncat.edu/_favicon/favicon.ico",
+    "ats_type": "peopleadmin",
+    "feed_url": "https://jobs.ncat.edu/postings/all_jobs.atom"
+  },
+  {
     "slug": "north-carolina-central-university",
     "name": "North Carolina Central University",
     "city": "Durham",
@@ -259,6 +359,16 @@
     "feed_url": "https://jobs.nccu.edu/postings/all_jobs.atom"
   },
   {
+    "slug": "north-carolina-state-university",
+    "name": "North Carolina State University",
+    "city": "Raleigh",
+    "state": "NC",
+    "website": "https://www.ncsu.edu",
+    "favicon_url": "https://cdn.ncsu.edu/brand-assets/favicons/apple-touch-icon.png",
+    "ats_type": "peopleadmin",
+    "feed_url": "https://jobs.ncsu.edu/postings/all_jobs.atom"
+  },
+  {
     "slug": "northeast-ohio-medical-university",
     "name": "Northeast Ohio Medical University",
     "city": "Rootstown",
@@ -266,6 +376,16 @@
     "favicon_url": "https://www.neomed.edu/favicon.ico",
     "ats_type": "peopleadmin",
     "feed_url": "https://neomed.peopleadmin.com/postings/all_jobs.atom"
+  },
+  {
+    "slug": "northern-illinois-university",
+    "name": "Northern Illinois University",
+    "city": "DeKalb",
+    "state": "IL",
+    "website": "https://www.niu.edu",
+    "favicon_url": "https://www.niu.edu/favicon.ico",
+    "ats_type": "peopleadmin",
+    "feed_url": "https://employment.niu.edu/postings/all_jobs.atom"
   },
   {
     "slug": "norwich-university",
@@ -295,6 +415,16 @@
     "feed_url": "https://jobs.oberlin.edu/postings/all_jobs.atom"
   },
   {
+    "slug": "odessa-college",
+    "name": "Odessa College",
+    "city": "Odessa",
+    "state": "TX",
+    "website": "https://www.odessa.edu",
+    "favicon_url": "https://www.odessa.edu/_resources/images/wrangler-favicon.svg",
+    "ats_type": "peopleadmin",
+    "feed_url": "https://jobs.odessa.edu/postings/all_jobs.atom"
+  },
+  {
     "slug": "ohio-northern-university",
     "name": "Ohio Northern University",
     "city": "Ada",
@@ -302,6 +432,16 @@
     "website": "https://www.onu.edu",
     "ats_type": "workday",
     "feed_url": "https://onu.wd501.myworkdayjobs.com/ONU"
+  },
+  {
+    "slug": "ohio-university",
+    "name": "Ohio University",
+    "city": "Athens",
+    "state": "OH",
+    "website": "https://www.ohio.edu",
+    "favicon_url": "https://www.ohio.edu/themes/custom/ohio_theme/favicon.ico",
+    "ats_type": "peopleadmin",
+    "feed_url": "https://www.ohiouniversityjobs.com/postings/all_jobs.atom"
   },
   {
     "slug": "old-dominion-university",
@@ -313,12 +453,32 @@
     "feed_url": "https://jobs.odu.edu/postings/all_jobs.atom"
   },
   {
+    "slug": "oregon-state-university",
+    "name": "Oregon State University",
+    "city": "Corvallis",
+    "state": "OR",
+    "website": "https://oregonstate.edu",
+    "favicon_url": "https://oregonstate.edu/themes/custom/madrone_homepage/favicon.ico",
+    "ats_type": "workday",
+    "feed_url": "https://oregonstate.wd501.myworkdayjobs.com/OSU_Careers_Site"
+  },
+  {
     "slug": "pennsylvania-western-university-clarion",
     "name": "Pennsylvania Western University Clarion",
     "city": "Clarion",
     "state": "PA",
     "ats_type": "peopleadmin",
     "feed_url": "https://jobs.clarion.edu/postings/all_jobs.atom"
+  },
+  {
+    "slug": "portland-state-university",
+    "name": "Portland State University",
+    "city": "Portland",
+    "state": "OR",
+    "website": "https://www.pdx.edu",
+    "favicon_url": "https://www.pdx.edu/themes/custom/pdxd8/favicon.ico",
+    "ats_type": "peopleadmin",
+    "feed_url": "https://jobs.hrc.pdx.edu/postings/all_jobs.atom"
   },
   {
     "slug": "raritan-valley-community-college",
@@ -366,6 +526,36 @@
     "feed_url": "https://salve.interviewexchange.com/jobsrss.jsp?COMPANYID=288"
   },
   {
+    "slug": "sarah-lawrence-college",
+    "name": "Sarah Lawrence College",
+    "city": "Bronxville",
+    "state": "NY",
+    "website": "https://www.sarahlawrence.edu",
+    "favicon_url": "https://www.sarahlawrence.edu/apple-touch-icon.png",
+    "ats_type": "peopleadmin",
+    "feed_url": "https://slc.peopleadmin.com/postings/all_jobs.atom"
+  },
+  {
+    "slug": "schoolcraft-college",
+    "name": "Schoolcraft College",
+    "city": "Livonia",
+    "state": "MI",
+    "website": "https://www.schoolcraft.edu",
+    "favicon_url": "https://www.schoolcraft.edu/wp-content/themes/sc-main/assets/images/favicon.png",
+    "ats_type": "peopleadmin",
+    "feed_url": "https://jobs.schoolcraft.edu/postings/all_jobs.atom"
+  },
+  {
+    "slug": "sheridan-college",
+    "name": "Sheridan College",
+    "city": "Sheridan",
+    "state": "WY",
+    "website": "https://www.sheridan.edu",
+    "favicon_url": "https://www.sheridan.edu/app/uploads/2025/10/favicon-512x512-1-300x300.png",
+    "ats_type": "peopleadmin",
+    "feed_url": "https://jobs.sheridan.edu/postings/all_jobs.atom"
+  },
+  {
     "slug": "sinclair-community-college",
     "name": "Sinclair Community College",
     "city": "Dayton",
@@ -384,6 +574,46 @@
     "feed_url": "https://careers.sru.edu/postings/all_jobs.atom"
   },
   {
+    "slug": "st-lawrence-university",
+    "name": "St. Lawrence University",
+    "city": "Canton",
+    "state": "NY",
+    "website": "https://www.stlawu.edu",
+    "favicon_url": "https://www.stlawu.edu/themes/custom/stlawu/assets/favicons/apple-touch-icon.png",
+    "ats_type": "peopleadmin",
+    "feed_url": "https://employment.stlawu.edu/postings/all_jobs.atom"
+  },
+  {
+    "slug": "suny-buffalo-state-university",
+    "name": "SUNY Buffalo State University",
+    "city": "Buffalo",
+    "state": "NY",
+    "website": "https://suny.buffalostate.edu",
+    "favicon_url": "https://www.buffalostate.edu/favicon.ico",
+    "ats_type": "peopleadmin",
+    "feed_url": "https://jobs.buffalostate.edu/postings/all_jobs.atom"
+  },
+  {
+    "slug": "suny-cortland",
+    "name": "SUNY Cortland",
+    "city": "Cortland",
+    "state": "NY",
+    "website": "https://www2.cortland.edu",
+    "favicon_url": "https://www2.cortland.edu/apple-touch-icon.png",
+    "ats_type": "peopleadmin",
+    "feed_url": "https://jobs.cortland.edu/postings/all_jobs.atom"
+  },
+  {
+    "slug": "suny-new-paltz",
+    "name": "SUNY New Paltz",
+    "city": "New Paltz",
+    "state": "NY",
+    "website": "https://www.newpaltz.edu",
+    "favicon_url": "https://www.newpaltz.edu/favicon.ico",
+    "ats_type": "peopleadmin",
+    "feed_url": "https://jobs.newpaltz.edu/postings/all_jobs.atom"
+  },
+  {
     "slug": "suny-old-westbury",
     "name": "SUNY Old Westbury",
     "city": "Old Westbury",
@@ -400,6 +630,35 @@
     "website": "https://suny.oneonta.edu",
     "ats_type": "interviewexchange",
     "feed_url": "https://oneonta.interviewexchange.com/jobsrss.jsp?COMPANYID=336"
+  },
+  {
+    "slug": "suny-purchase",
+    "name": "SUNY Purchase",
+    "city": "Purchase",
+    "state": "NY",
+    "website": "https://www.purchase.edu",
+    "favicon_url": "https://www.purchase.edu/favicon.ico",
+    "ats_type": "peopleadmin",
+    "feed_url": "https://jobs.purchase.edu/postings/all_jobs.atom"
+  },
+  {
+    "slug": "surry-community-college",
+    "name": "Surry Community College",
+    "city": "Dobson",
+    "state": "NC",
+    "website": "https://surry.edu",
+    "ats_type": "peopleadmin",
+    "feed_url": "https://jobs.surry.edu/postings/all_jobs.atom"
+  },
+  {
+    "slug": "the-university-of-texas-at-dallas",
+    "name": "The University of Texas at Dallas",
+    "city": "Richardson",
+    "state": "TX",
+    "website": "https://utdallas.edu",
+    "favicon_url": "https://utdallas.edu/wp-content/themes/oberon/images/favicon/apple-touch-icon.png",
+    "ats_type": "peopleadmin",
+    "feed_url": "https://jobs.utdallas.edu/postings/all_jobs.atom"
   },
   {
     "slug": "the-university-of-texas-at-el-paso",
@@ -456,6 +715,16 @@
     "feed_url": "https://www.ugajobsearch.com/postings/all_jobs.atom"
   },
   {
+    "slug": "university-of-kentucky",
+    "name": "University of Kentucky",
+    "city": "Lexington",
+    "state": "KY",
+    "website": "https://www.uky.edu",
+    "favicon_url": "https://www.uky.edu/themes/custom/uky_see_theme/favicon.ico",
+    "ats_type": "peopleadmin",
+    "feed_url": "https://ukjobs.uky.edu/postings/all_jobs.atom"
+  },
+  {
     "slug": "university-of-la-verne",
     "name": "University of La Verne",
     "city": "La Verne",
@@ -463,6 +732,16 @@
     "website": "https://laverne.edu",
     "ats_type": "peopleadmin",
     "feed_url": "https://laverne.peopleadmin.com/postings/all_jobs.atom"
+  },
+  {
+    "slug": "university-of-montevallo",
+    "name": "University of Montevallo",
+    "city": "Montevallo",
+    "state": "AL",
+    "website": "https://www.montevallo.edu",
+    "favicon_url": "https://www.montevallo.edu/wp-content/uploads/2024/08/cropped-favicon512x512-180x180.png",
+    "ats_type": "peopleadmin",
+    "feed_url": "https://jobs.montevallo.edu/postings/all_jobs.atom"
   },
   {
     "slug": "university-of-nebraska",
@@ -483,6 +762,16 @@
     "feed_url": "https://unk.peopleadmin.com/postings/all_jobs.atom"
   },
   {
+    "slug": "university-of-north-carolina-greensboro",
+    "name": "University of North Carolina Greensboro",
+    "city": "Greensboro",
+    "state": "NC",
+    "website": "https://www.uncg.edu",
+    "favicon_url": "https://static.uncg.edu/web-assets/theme/assets/images/favicon/apple-touch-icon.png?v=2",
+    "ats_type": "peopleadmin",
+    "feed_url": "https://spartantalent.uncg.edu/postings/all_jobs.atom"
+  },
+  {
     "slug": "university-of-north-carolina-wilmington",
     "name": "University of North Carolina Wilmington",
     "city": "Wilmington",
@@ -499,6 +788,16 @@
     "favicon_url": "https://www.uri.edu/wp-content/themes/uri-modern/images/apple-touch-icon.png",
     "ats_type": "peopleadmin",
     "feed_url": "https://jobs.uri.edu/postings/all_jobs.atom"
+  },
+  {
+    "slug": "university-of-south-carolina",
+    "name": "University of South Carolina",
+    "city": "Columbia",
+    "state": "SC",
+    "website": "https://www.sc.edu",
+    "favicon_url": "https://www.sc.edu/favicon.ico",
+    "ats_type": "peopleadmin",
+    "feed_url": "https://uscjobs.sc.edu/postings/all_jobs.atom"
   },
   {
     "slug": "university-of-the-incarnate-word",
@@ -627,6 +926,26 @@
     "feed_url": "https://wisconsin.wd1.myworkdayjobs.com/UW_Comprehensives?Institution=5adf054562b610142325d643b9a70000"
   },
   {
+    "slug": "villanova-university",
+    "name": "Villanova University",
+    "city": "Villanova",
+    "state": "PA",
+    "website": "https://www.villanova.edu",
+    "favicon_url": "https://www.villanova.edu/etc/designs/villanova/favicon.ico",
+    "ats_type": "peopleadmin",
+    "feed_url": "https://jobs.villanova.edu/postings/all_jobs.atom"
+  },
+  {
+    "slug": "virginia-community-college-system",
+    "name": "Virginia Community College System",
+    "city": null,
+    "state": "VA",
+    "website": "https://www.vccs.edu",
+    "favicon_url": "https://www.vccs.edu/wp-content/uploads/2019/02/cropped-favicon-180x180.png",
+    "ats_type": "peopleadmin",
+    "feed_url": "https://jobs.vccs.edu/postings/all_jobs.atom"
+  },
+  {
     "slug": "washtenaw-community-college",
     "name": "Washtenaw Community College",
     "city": "Ann Arbor",
@@ -652,6 +971,16 @@
     "favicon_url": "https://www.wiu.edu/favicon.ico",
     "ats_type": "interviewexchange",
     "feed_url": "https://wiu.interviewexchange.com/jobsrss.jsp?COMPANYID=467"
+  },
+  {
+    "slug": "western-university-of-health-sciences",
+    "name": "Western University of Health Sciences",
+    "city": "Pomona",
+    "state": "CA",
+    "website": "https://www.westernu.edu",
+    "favicon_url": "https://www.westernu.edu/media/westernu/assets/cropped-westernu-favicon-512x512-1-180x180.png",
+    "ats_type": "peopleadmin",
+    "feed_url": "https://jobs.westernu.edu/postings/all_jobs.atom"
   },
   {
     "slug": "westfield-state-university",
@@ -680,5 +1009,15 @@
     "favicon_url": "https://www.wright.edu/favicon.ico",
     "ats_type": "peopleadmin",
     "feed_url": "https://jobs.wright.edu/postings/all_jobs.atom"
+  },
+  {
+    "slug": "xavier-university",
+    "name": "Xavier University",
+    "city": "Cincinnati",
+    "state": "OH",
+    "website": "https://www.xavier.edu",
+    "favicon_url": "https://webcdn.xavier.edu/images/favicons/apple-touch-icon.png",
+    "ats_type": "workday",
+    "feed_url": "https://xavier.wd108.myworkdayjobs.com/XavierCareers"
   }
 ]
