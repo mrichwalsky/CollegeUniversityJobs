@@ -9,6 +9,9 @@
 //
 // The job list gives titles and links only, so each job's details are fetched
 // once, when it first appears. Requests are paced and back off on HTTP 429.
+// Workday sits behind Cloudflare, which sometimes answers 429 with a bot check
+// we can't (and shouldn't) pass. After a few 429s, or when the time budget runs
+// out, we leave that host alone until the next run and keep what we have.
 import type { FetchingParser, ParsedJob, School } from './types.ts';
 
 const PAGE_SIZE = 20;               // Workday's maximum
@@ -17,11 +20,18 @@ const MAX_PACE_MS = 10_000;         // pacing slows down to this after 429s
 const BACKOFF_MS = 30_000;          // wait after a 429 when no Retry-After
 const MAX_DETAILS_PER_RUN = 400;    // the rest are picked up next run
 const TIMEOUT_MS = 30_000;
+const MAX_WAIT_MS = 60_000;         // longest Retry-After we sit through
+const MAX_THROTTLES = 3;            // 429s per host per run before giving up on it
+const HOST_BUDGET_MS = 10 * 60_000; // per host per run, for fetching job details
+const MAX_DETAIL_ERRORS = 3;        // in a row, before leaving the rest for next run
 
 const lastRequest = new Map<string, number>();
 // Per host: slows down after each 429 and stays slower for the rest of the run.
 const pace = new Map<string, number>();
 export const throttleStats = { hits: 0 };
+const throttles = new Map<string, number>();
+const deadline = new Map<string, number>();
+const blocked = (origin: string) => (throttles.get(origin) ?? 0) >= MAX_THROTTLES;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 interface Site {
@@ -44,7 +54,11 @@ export function parseSiteUrl(feedUrl: string): Site {
 
 async function request<T>(site: Site, path: string, ua: string, body?: unknown): Promise<T> {
   const url = `${site.origin}/wday/cxs/${site.tenant}/${site.site}${path}`;
-  for (let attempt = 0; ; attempt++) {
+  if (!deadline.has(site.origin)) deadline.set(site.origin, Date.now() + HOST_BUDGET_MS);
+  for (;;) {
+    if (blocked(site.origin)) {
+      throw new Error(`${new URL(site.origin).hostname} is refusing automated requests (HTTP 429); will try again next run`);
+    }
     const gap = pace.get(site.origin) ?? PACE_MS;
     const wait = (lastRequest.get(site.origin) ?? 0) + gap - Date.now();
     if (wait > 0) await sleep(wait);
@@ -60,11 +74,14 @@ async function request<T>(site: Site, path: string, ua: string, body?: unknown):
       body: body ? JSON.stringify(body) : undefined,
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-    if (res.status === 429 && attempt < 4) {
+    if (res.status === 429) {
+      await res.body?.cancel();
       throttleStats.hits++;
+      throttles.set(site.origin, (throttles.get(site.origin) ?? 0) + 1);
+      if (blocked(site.origin)) continue; // throws above, without waiting
       pace.set(site.origin, Math.min(gap * 2, MAX_PACE_MS));
       const after = Number(res.headers.get('retry-after'));
-      await sleep(Number.isFinite(after) && after > 0 ? Math.min(after, 300) * 1_000 : BACKOFF_MS);
+      await sleep(Number.isFinite(after) && after > 0 ? Math.min(after * 1_000, MAX_WAIT_MS) : BACKOFF_MS);
       lastRequest.set(site.origin, Date.now());
       continue;
     }
@@ -128,6 +145,8 @@ export const workday: FetchingParser = {
     const jobs: ParsedJob[] = [];
     const seen = new Set<string>();
     let detailsFetched = 0;
+    let errorsInARow = 0;
+    let postponed = 0;
     for (const item of listed) {
       const id = externalId(item.externalPath);
       if (seen.has(id)) continue; // one job listed under several locations
@@ -139,14 +158,32 @@ export const workday: FetchingParser = {
         postedAt: null, closesAt: null,
       };
 
-      if (ctx.knownIds.has(id) || detailsFetched >= MAX_DETAILS_PER_RUN) {
-        // Already stored (or over this run's budget): keep it listed and alive.
-        if (ctx.knownIds.has(id)) jobs.push({ ...base, partial: true });
+      if (ctx.knownIds.has(id)) {
+        // Already stored: keep it listed and alive.
+        jobs.push({ ...base, partial: true });
+        continue;
+      }
+      // Over this run's budget: not stored yet, so the next run picks it up.
+      if (detailsFetched >= MAX_DETAILS_PER_RUN || errorsInARow >= MAX_DETAIL_ERRORS
+        || blocked(site.origin) || Date.now() > deadline.get(site.origin)!) {
+        postponed++;
         continue;
       }
 
-      const d = (await request<DetailResponse>(site, item.externalPath, ctx.userAgent)).jobPostingInfo;
+      let d: DetailResponse['jobPostingInfo'];
+      try {
+        d = (await request<DetailResponse>(site, item.externalPath, ctx.userAgent)).jobPostingInfo;
+        if (!d) throw new Error('no job details in the response');
+      } catch (e) {
+        // Don't lose the jobs already fetched because one couldn't be.
+        errorsInARow++;
+        postponed++;
+        console.log(`  ${school.name}: ${item.title}: ${e instanceof Error ? e.message : e}`);
+        continue;
+      }
+      errorsInARow = 0;
       detailsFetched++;
+      if (detailsFetched % 25 === 0) console.log(`  ${school.name}: ${detailsFetched} new jobs fetched so far`);
       const locations = [d.location, ...(d.additionalLocations ?? [])].filter(Boolean);
       jobs.push({
         ...base,
@@ -158,6 +195,7 @@ export const workday: FetchingParser = {
         closesAt: day(d.endDate),
       });
     }
+    if (postponed) console.log(`  ${school.name}: ${postponed} new job(s) left for the next run`);
     return jobs;
   },
 };

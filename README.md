@@ -14,9 +14,9 @@ A higher-ed job board built from schools' own hiring-system feeds.
 |---|---|---|
 | `peopleadmin` | `https://<host>/postings/all_jobs.atom` | Title, link, date, HTML description. Location comes from the school record. |
 | `interviewexchange` | `https://<sub>.interviewexchange.com/jobsrss.jsp?COMPANYID=N` | Adds job type, category, salary, location and close date. Title has " - School" appended (stripped). Description is truncated by the feed. |
-| `workday` | `https://<tenant>.<wdN>.myworkdayjobs.com/<Site>` | Uses the JSON API behind the career site. A shared portal is narrowed with the site's own filter parameters, e.g. `.../UW_Comprehensives?Institution=<id>`. Each job's details are fetched once, when it first appears; requests are 2 s apart and slow down further if Workday returns 429. A school's first import takes about 2 s per job, later runs only a few seconds. |
+| `workday` | `https://<tenant>.<wdN>.myworkdayjobs.com/<Site>` | Uses the JSON API behind the career site. A shared portal is narrowed with the site's own filter parameters, e.g. `.../UW_Comprehensives?Institution=<id>`. Each job's details are fetched once, when it first appears; requests are 2 s apart and slow down further if Workday returns 429. After three 429s (often Cloudflare's bot check) or 10 minutes, the rest of that host's new jobs wait for the next run, so a large school can take a few runs to fill in. |
 
-Add a school: add an entry to `data/schools.json` and run the importer. Add a hiring system: write a parser in `importer/parsers/` and register it in `PARSERS` in `importer/import.ts`.
+Add a school: add an entry to `data/schools.json` and run the importer. To pause one, add `"active": false`; its jobs leave the site at the next import and return once it is switched back on and imports. All Workday schools are paused for now, because Workday is refusing our requests. Add a hiring system: write a parser in `importer/parsers/` and register it in `PARSERS` in `importer/import.ts`.
 
 ## Local development
 
@@ -73,7 +73,7 @@ A deploy doesn't fetch job feeds; cron does. Files changed by hand on the server
 
 To update by hand instead: `git pull`, then `./scripts/refresh.sh --install` if `package.json` changed, then `./scripts/refresh.sh` (or `--build` to skip fetching feeds).
 
-`scripts/refresh.sh` uses a lock so cron runs never overlap. If some schools fail it keeps going; if the import crashes (for example, bad database settings) or the build fails, it stops and leaves the live site as it was. It syncs with `rsync --delete-delay` so the live site is never half-empty.
+`scripts/refresh.sh` uses a lock so cron runs never overlap. The importer fetches up to 6 hosts at once, so a stuck school doesn't hold up the rest, and stops after 45 minutes at most. If some schools fail it keeps going; if the import crashes (for example, bad database settings) or the build fails, it stops and leaves the live site as it was. It syncs with `rsync --delete-delay` so the live site is never half-empty.
 
 ## Feed health alerts
 

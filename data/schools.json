@@ -431,6 +431,7 @@
     "state": "OH",
     "website": "https://www.onu.edu",
     "ats_type": "workday",
+    "active": false,
     "feed_url": "https://onu.wd501.myworkdayjobs.com/ONU"
   },
   {
@@ -460,6 +461,7 @@
     "website": "https://oregonstate.edu",
     "favicon_url": "https://oregonstate.edu/themes/custom/madrone_homepage/favicon.ico",
     "ats_type": "workday",
+    "active": false,
     "feed_url": "https://oregonstate.wd501.myworkdayjobs.com/OSU_Careers_Site"
   },
   {
@@ -815,6 +817,7 @@
     "state": "WI",
     "website": "https://www.uwec.edu",
     "ats_type": "workday",
+    "active": false,
     "feed_url": "https://wisconsin.wd1.myworkdayjobs.com/UW_Comprehensives?Institution=5adf054562b610142325d0db92c00000"
   },
   {
@@ -824,6 +827,7 @@
     "state": "WI",
     "website": "https://www.uwgb.edu",
     "ats_type": "workday",
+    "active": false,
     "feed_url": "https://wisconsin.wd1.myworkdayjobs.com/UW_Comprehensives?Institution=5adf054562b610142325cf0d5f910000"
   },
   {
@@ -833,6 +837,7 @@
     "state": "WI",
     "website": "https://www.uwlax.edu",
     "ats_type": "workday",
+    "active": false,
     "feed_url": "https://wisconsin.wd1.myworkdayjobs.com/UW_Comprehensives?Institution=5adf054562b610142325cd40b1600000"
   },
   {
@@ -842,6 +847,7 @@
     "state": "WI",
     "website": "https://www.wisc.edu",
     "ats_type": "workday",
+    "active": false,
     "feed_url": "https://wisconsin.wd1.myworkdayjobs.com/UW_Madison"
   },
   {
@@ -851,6 +857,7 @@
     "state": "WI",
     "website": "https://uwm.edu",
     "ats_type": "workday",
+    "active": false,
     "feed_url": "https://wisconsin.wd1.myworkdayjobs.com/UW_Milwaukee"
   },
   {
@@ -860,6 +867,7 @@
     "state": "WI",
     "website": "https://uwosh.edu",
     "ats_type": "workday",
+    "active": false,
     "feed_url": "https://wisconsin.wd1.myworkdayjobs.com/UW_Comprehensives?Institution=5adf054562b610142325cb73e24d0000"
   },
   {
@@ -869,6 +877,7 @@
     "state": "WI",
     "website": "https://www.uwp.edu",
     "ats_type": "workday",
+    "active": false,
     "feed_url": "https://wisconsin.wd1.myworkdayjobs.com/UW_Comprehensives?Institution=5adf054562b610142325bf73eae20000"
   },
   {
@@ -878,6 +887,7 @@
     "state": "WI",
     "website": "https://www.uwplatt.edu",
     "ats_type": "workday",
+    "active": false,
     "feed_url": "https://wisconsin.wd1.myworkdayjobs.com/UW_Comprehensives?Institution=5adf054562b610142325c3a6f20a0000"
   },
   {
@@ -887,6 +897,7 @@
     "state": "WI",
     "website": "https://www.uwrf.edu",
     "ats_type": "workday",
+    "active": false,
     "feed_url": "https://wisconsin.wd1.myworkdayjobs.com/UW_Comprehensives?Institution=5adf054562b610142325c5738f2b0000"
   },
   {
@@ -896,6 +907,7 @@
     "state": "WI",
     "website": "https://www.uwsp.edu",
     "ats_type": "workday",
+    "active": false,
     "feed_url": "https://wisconsin.wd1.myworkdayjobs.com/UW_Comprehensives?Institution=5adf054562b610142325c7d9ca9e0000"
   },
   {
@@ -905,6 +917,7 @@
     "state": "WI",
     "website": "https://www.uwstout.edu",
     "ats_type": "workday",
+    "active": false,
     "feed_url": "https://wisconsin.wd1.myworkdayjobs.com/UW_Comprehensives?Institution=5adf054562b610142325d2a8d9b90000"
   },
   {
@@ -914,6 +927,7 @@
     "state": "WI",
     "website": "https://www.uwsuper.edu",
     "ats_type": "workday",
+    "active": false,
     "feed_url": "https://wisconsin.wd1.myworkdayjobs.com/UW_Comprehensives?Institution=5adf054562b610142325c9a6b8530000"
   },
   {
@@ -923,6 +937,7 @@
     "state": "WI",
     "website": "https://www.uww.edu",
     "ats_type": "workday",
+    "active": false,
     "feed_url": "https://wisconsin.wd1.myworkdayjobs.com/UW_Comprehensives?Institution=5adf054562b610142325d643b9a70000"
   },
   {
@@ -1018,6 +1033,7 @@
     "website": "https://www.xavier.edu",
     "favicon_url": "https://webcdn.xavier.edu/images/favicons/apple-touch-icon.png",
     "ats_type": "workday",
+    "active": false,
     "feed_url": "https://xavier.wd108.myworkdayjobs.com/XavierCareers"
   }
 ]
