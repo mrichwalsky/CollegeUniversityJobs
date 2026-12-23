@@ -25,7 +25,7 @@ const jsonLd: Record<string, unknown> = {
   hiringOrganization: { '@type': 'CollegeOrUniversity', name: s.name, ...(s.website && { sameAs: s.website }) },
   jobLocation: {
     '@type': 'Place',
-    address: { '@type': 'PostalAddress', addressLocality: s.city, addressRegion: s.state, addressCountry: 'US' },
+    address: { '@type': 'PostalAddress', addressLocality: s.city ?? undefined, addressRegion: s.state, addressCountry: 'US' },
   },
   directApply: false,
   url: job.url,
