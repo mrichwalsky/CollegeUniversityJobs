@@ -1,15 +1,17 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import JobList from '../../components/JobList.astro';
 import SchoolMark from '../../components/SchoolMark.astro';
 import { getData, formatSalary, formatDate, stateSlug, STATE_NAMES, type Job } from '../../lib/data';
-import { initials } from '../../lib/normalize';
+import { initials, isCaps, isCutOff, tidyHtml } from '../../lib/normalize';
 
 export async function getStaticPaths() {
   const { jobs } = await getData();
-  return jobs.map((job) => ({ params: { slug: job.slug }, props: { job } }));
+  return jobs.map((job) => ({ params: { slug: job.slug }, props: { job, others: jobs.filter((j) => j.school.id === job.school.id && j.id !== job.id).slice(0, 5) } }));
 }
 
-const { job } = Astro.props as { job: Job };
+const { job, others } = Astro.props as { job: Job; others: Job[] };
 const s = job.school;
 const salary = formatSalary(job);
 const stateName = s.state ? STATE_NAMES[s.state] ?? s.state : null;
@@ -47,52 +49,75 @@ const card = {
   'data-school': s.name,
   'data-place': job.location,
   'data-type': job.job_type,
+  'data-category': job.category_group,
   'data-pay': salary,
   'data-posted': formatDate(job.posted_at),
   'data-logo': s.favicon_url,
   'data-initials': initials(s.name),
 };
 const cardMeta = Object.entries(card).filter(([, v]) => v).map(([k]) => `${k.slice(5)}[${k}]`).join(', ');
+const schoolsOwn = `${s.name}’${s.name.endsWith('s') ? '' : 's'}`;
+const description = job.description_html ? tidyHtml(job.description_html) : '';
 const sortDate = (job.posted_at ?? job.first_seen_at).toISOString().slice(0, 10);
 ---
 <Base title={`${job.title} – ${s.name}`} description={`${job.title} at ${s.name}${job.location ? ` in ${job.location}` : ''}.`}>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
 
-  <article data-pagefind-body>
-    <span hidden {...card} data-pagefind-meta={cardMeta} data-pagefind-sort={`date:${sortDate}`}></span>
-    <a class="school" href={`/schools/${s.slug}/`}>
-      <SchoolMark name={s.name} favicon={s.favicon_url} size={28} />
-      <span data-pagefind-filter="School">{s.name}</span>
-    </a>
-    <h1 data-pagefind-meta="title">{job.title}</h1>
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/schools/">Schools</a></li>
+        {stateName && <li><a href={`/states/${stateSlug(s.state)}/`}>{stateName}</a></li>}
+      </ol>
+    </nav>
 
-    <dl class="facts">
-      {job.location && <><dt>Location</dt><dd>{job.location}</dd></>}
-      {stateName && <span hidden data-pagefind-filter="State">{stateName}</span>}
-      {job.job_type && <><dt>Type</dt><dd data-pagefind-filter="Type">{job.job_type}</dd></>}
-      {job.category && <><dt>Category</dt><dd>{job.category}</dd></>}
-      {salary && <><dt>Pay</dt><dd>{salary}</dd></>}
-      {job.posted_at && <><dt>Posted</dt><dd>{formatDate(job.posted_at)}</dd></>}
-      {job.closes_at && <><dt>Closes</dt><dd>{formatDate(job.closes_at)}</dd></>}
-    </dl>
+    <article class="job-page" data-pagefind-body>
+      <header class="job-head">
+        <span hidden {...card} data-pagefind-meta={cardMeta} data-pagefind-sort={`date:${sortDate}`}></span>
+        {stateName && <span hidden data-pagefind-filter="State">{stateName}</span>}
+        {job.category_group && <span hidden data-pagefind-filter="Category">{job.category_group}</span>}
+        <a class="by" href={`/schools/${s.slug}/`}>
+          <SchoolMark name={s.name} favicon={s.favicon_url} large />
+          <span data-pagefind-filter="School">{s.name}</span>
+        </a>
+        <h1 data-pagefind-meta="title"><span class:list={[isCaps(job.title) && 'is-caps']}>{job.title}</span></h1>
+      </header>
 
-    <a class="apply" data-pagefind-ignore href={job.url} rel="nofollow noopener" target="_blank">View and apply on {s.name}'s site</a>
+      <aside class="apply-panel apply" aria-label="Job facts">
+        <dl class="facts">
+          {job.location && <div><dt>Location</dt><dd>{job.location}</dd></div>}
+          {salary && <div><dt>Pay</dt><dd class="job-pay">{salary}</dd></div>}
+          {job.job_type && <div><dt>Type</dt><dd data-pagefind-filter="Type">{job.job_type}</dd></div>}
+          {job.category && <div><dt>Category</dt><dd>{job.category}</dd></div>}
+          {job.posted_at && <div><dt>Posted</dt><dd>{formatDate(job.posted_at)}</dd></div>}
+          {job.closes_at && <div><dt>Closes</dt><dd>{formatDate(job.closes_at)}</dd></div>}
+        </dl>
+        <a class="btn" data-pagefind-ignore href={job.url} rel="nofollow noopener" target="_blank">View and apply on {schoolsOwn} site<Icon name="external" /></a>
+        <p class="small muted" data-pagefind-ignore>Opens in a new tab</p>
+      </aside>
 
-    {job.description_html && <div class="desc" set:html={job.description_html} />}
-  </article>
+      <div class="job-text stack">
+        {description && <div class="prose" set:html={description} />}
+        {(!description || isCutOff(description)) && (
+          <p class="preview-end" data-pagefind-ignore>
+            {description ? 'This is a preview.' : 'The school’s feed doesn’t include a description.'}{' '}
+            <a href={job.url} rel="nofollow noopener" target="_blank">Read the full posting on the school’s site<span class="sr-only"> (opens in a new tab)</span></a>
+          </p>
+        )}
+      </div>
+    </article>
 
-  <p class="more">
-    More jobs at <a href={`/schools/${s.slug}/`}>{s.name}</a>
-    {stateName && <> · <a href={`/states/${stateSlug(s.state)}/`}>{stateName}</a></>}
-  </p>
+    <section class="more-jobs" aria-labelledby="more-h">
+      <div class="section-head">
+        <h2 id="more-h">{others.length ? `More jobs at ${s.name}` : 'Keep looking'}</h2>
+        {stateName && <a href={`/states/${stateSlug(s.state)}/`}>All jobs in {stateName}</a>}
+      </div>
+      {others.length > 0 && <JobList jobs={others} showSchool={false} />}
+      {s.jobCount > others.length + 1 && <p><a href={`/schools/${s.slug}/`}>See all {s.jobCount} jobs at {s.name}</a></p>}
+    </section>
+  </div>
+
+  <div class="apply-bar apply" slot="after-main">
+    <a class="btn" href={job.url} rel="nofollow noopener" target="_blank">View and apply on {schoolsOwn} site<Icon name="external" /><span class="sr-only"> (opens in a new tab)</span></a>
+  </div>
 </Base>
-
-<style>
-  .school { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 600; margin-bottom: 12px; }
-  .facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 20px 0; }
-  dt { color: var(--muted); }
-  dd { margin: 0; }
-  .apply { display: inline-block; background: var(--accent); color: #fff; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-weight: 600; }
-  .desc { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); }
-  .more { margin-top: 40px; color: var(--muted); }
-</style>

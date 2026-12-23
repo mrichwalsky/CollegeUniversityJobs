@@ -4,7 +4,8 @@ A higher-ed job board built from schools' own hiring-system feeds.
 
 - **Importer** (`importer/`): reads `data/schools.json`, fetches each school's feed, upserts jobs into MariaDB, expires jobs that drop out of the feed or pass their close date, and logs every run to `ingest_runs`.
 - **Site** (`src/`): Astro, fully static. Pages are rendered from MariaDB at build time; the live site is plain HTML and never touches the database.
-- **Search**: [Pagefind](https://pagefind.app), indexed at build time and run in the browser. Filters for school, state and job type. `src/pages/search.astro` draws the results; the details it shows come from each job page (`src/pages/jobs/[slug].astro`). Feed labels are tidied in `src/lib/normalize.ts` (`npm test` checks it).
+- **Search**: [Pagefind](https://pagefind.app), indexed at build time and run in the browser. Filters for state, school, job type and category. `src/pages/search.astro` draws the results; the details it shows come from each job page (`src/pages/jobs/[slug].astro`). Feed labels are tidied in `src/lib/normalize.ts` (`npm test` checks it).
+- **Styles**: one stylesheet, `src/styles/site.css`, from the Claude Design file. Colors, type sizes and spacing are CSS variables at the top.
 - **SEO**: `JobPosting` JSON-LD on every job page (Google for Jobs), a sitemap, and school and state landing pages.
 
 ## Supported hiring systems

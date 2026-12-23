@@ -1,31 +1,35 @@
 ---
 import Base from '../layouts/Base.astro';
 import JobList from '../components/JobList.astro';
+import SchoolList from '../components/SchoolList.astro';
+import SearchBox from '../components/SearchBox.astro';
+import StateIndex from '../components/StateIndex.astro';
 import { getData } from '../lib/data';
 
 const { jobs, schools, states } = await getData();
+const biggest = [...schools].sort((a, b) => b.jobCount - a.jobCount).slice(0, 8);
 ---
-<Base title="College & University Careers: Higher Ed Jobs">
-  <h1>Search {jobs.length.toLocaleString()} higher ed jobs</h1>
-  <p class="lede">Faculty, staff and administrative openings at {schools.length} colleges and universities, updated daily from each school's hiring system.</p>
+<Base title="College & University Careers: Higher Ed Jobs" headerSearch={false}>
+  <div class="hero">
+    <div class="wrap stack">
+      <h1>Search {jobs.length.toLocaleString('en-US')} jobs at {schools.length} colleges and universities</h1>
+      <SearchBox id="q" class="search--large" />
+      <p>Faculty, staff and student jobs in {states.length} states. Every listing comes from the school’s own hiring system, and there’s nothing to sign up for.</p>
+    </div>
+  </div>
 
-  <form class="search" action="/search/" method="get" role="search">
-    <input type="search" name="q" placeholder="Job title, keyword, school or state" aria-label="Search jobs" />
-    <button type="submit">Search</button>
-  </form>
-
-  <h2>Browse by state</h2>
-  <ul class="pill-list">
-    {states.map((s) => <li><a href={`/states/${s.slug}/`}>{s.name} <span>{s.jobCount}</span></a></li>)}
-  </ul>
-
-  <h2>Newest jobs</h2>
-  <JobList jobs={jobs.slice(0, 30)} />
+  <div class="wrap home">
+    <section class="stack" aria-labelledby="by-state">
+      <div class="section-head"><h2 id="by-state">Browse by state</h2></div>
+      <StateIndex />
+    </section>
+    <section class="stack" aria-labelledby="newest">
+      <div class="section-head"><h2 id="newest">Newest jobs</h2></div>
+      <JobList jobs={jobs.slice(0, 15)} />
+    </section>
+    <section class="stack" aria-labelledby="by-school">
+      <div class="section-head"><h2 id="by-school">Schools with the most openings</h2><a href="/schools/">See all {schools.length} schools</a></div>
+      <SchoolList schools={biggest} />
+    </section>
+  </div>
 </Base>
-
-<style>
-  h2 { font-size: 1.15rem; margin: 32px 0 12px; }
-  .search { display: flex; gap: 8px; }
-  .search input { flex: 1; padding: 12px 14px; font-size: 1rem; border: 1px solid var(--line); border-radius: 8px; }
-  .search button { padding: 0 20px; font-size: 1rem; border: 0; border-radius: 8px; background: var(--accent); color: #fff; cursor: pointer; }
-</style>

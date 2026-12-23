@@ -55,3 +55,39 @@ export function initials(name: string): string {
     .map((w) => w[0])
     .join('');
 }
+
+/**
+ * Schools' category labels rarely match each other, so the search filter only
+ * tells teaching jobs from the rest. Vague labels ("Other", "Education") and
+ * pay classes ("Contract/Hourly") give null. The job page shows the original.
+ */
+export function groupCategory(raw: string | null): 'Faculty' | 'Staff' | null {
+  if (!raw) return null;
+  if (/faculty|adjunct/i.test(raw)) return 'Faculty';
+  if (/student (?!services|affairs)|graduate assistant/i.test(raw)) return null;
+  if (/staff|professional|administrative|classified|clerical|management|maintenance|services|affairs|finance|technology|healthcare/i.test(raw)) return 'Staff';
+  return null;
+}
+
+/** Titles typed in all capitals are shown slightly smaller. */
+export const isCaps = (title: string) => /[A-Z]{2}/.test(title) && title === title.toUpperCase();
+
+/** Some feeds cut descriptions short and end them with "...". */
+export const isCutOff = (html: string) => /(\.\.\.|…)\s*$/.test(html.replace(/<[^>]+>/g, ''));
+
+/** Makes a school's (already sanitized) description HTML presentable. */
+export function tidyHtml(html: string): string {
+  const br = '(?:<br\\s*/?>|&nbsp;|\\s)*';
+  let depth = 0;
+  return html
+    .replace(new RegExp(`${br}</(p|div|li)>`, 'g'), '</$1>') // trailing line breaks
+    .replace(/<(p|div)>(?:<br\s*\/?>|&nbsp;|\s)*<\/\1>/g, '') // empty paragraphs
+    .replace(/(?:<br\s*\/?>(?:&nbsp;|\s)*){3,}/g, '<br><br>')
+    // A paragraph holding only bold text is a heading in disguise.
+    .replace(/<(p|div)>(\s*<(strong|b)>[^<]{1,80}<\/\3>[\s:]*<\/\1>)/g, '<$1 class="as-heading">$2')
+    // Wide tables scroll sideways. Tables inside tables scroll with the outer one.
+    .replace(/<(\/?)table\b[^>]*>/g, (tag, close) => {
+      if (!close) return depth++ === 0 ? `<div class="table-scroll" tabindex="0" role="region" aria-label="Table">${tag}` : tag;
+      return --depth === 0 ? `${tag}</div>` : tag;
+    });
+}

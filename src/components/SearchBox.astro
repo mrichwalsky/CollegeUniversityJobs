@@ -1,0 +1,13 @@
+---
+import Icon from './Icon.astro';
+interface Props { id: string; class?: string; button?: boolean }
+const { id, class: extra, button = true } = Astro.props;
+---
+<form class:list={['search', extra]} role="search" action="/search/" method="get">
+  <div class="search-field">
+    <Icon name="search" />
+    <label class="sr-only" for={id}>Search jobs by title, subject or school</label>
+    <input id={id} type="search" name="q" placeholder="Job title or school" autocomplete="off" />
+  </div>
+  {button && <button class="btn" type="submit">Search</button>}
+</form>

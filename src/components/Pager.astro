@@ -10,15 +10,9 @@ const prev = slash(page.url.prev);
 const next = slash(page.url.next);
 ---
 {page.lastPage > 1 && (
-  <nav class="pager" aria-label="Pages">
-    {prev ? <a href={prev} rel="prev">← Newer</a> : <span />}
-    <span class="where">Page {page.currentPage} of {page.lastPage}</span>
-    {next ? <a href={next} rel="next">Older →</a> : <span />}
+  <nav class="paging" aria-label="Pages">
+    {prev ? <a class="btn btn--quiet" href={prev} rel="prev">Newer</a> : <span class="off">Newer</span>}
+    <span class="num">Page {page.currentPage} of {page.lastPage}</span>
+    {next ? <a class="btn btn--quiet" href={next} rel="next">Older</a> : <span class="off">Older</span>}
   </nav>
 )}
-
-<style>
-  .pager { display: flex; justify-content: space-between; align-items: center; margin: 24px 0; }
-  .pager a { padding: 8px 14px; border: 1px solid var(--line); border-radius: 8px; background: #fff; text-decoration: none; }
-  .where { color: var(--muted); font-size: 0.9rem; }
-</style>

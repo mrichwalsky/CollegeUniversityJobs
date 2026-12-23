@@ -1,8 +1,22 @@
 ---
 import Base from '../layouts/Base.astro';
+import SearchBox from '../components/SearchBox.astro';
+import StateIndex from '../components/StateIndex.astro';
 ---
-<Base title="Job not found" noindex>
-  <h1>This job isn't here anymore</h1>
-  <p class="lede">The posting has probably been filled or closed by the school.</p>
-  <p><a href="/search/">Search open jobs</a> or <a href="/">see the newest listings</a>.</p>
+<Base title="Job not found" noindex headerSearch={false}>
+  <div class="wrap">
+    <div class="page-head">
+      <h1>This job isn’t here anymore</h1>
+      <p>The school has probably filled or closed it. Search for something similar, or browse what’s open now.</p>
+    </div>
+    <SearchBox id="q" />
+    <div class="message" style="padding-top: 24px">
+      <div class="actions">
+        <a class="btn btn--quiet" href="/schools/">Browse schools</a>
+        <a class="btn btn--quiet" href="/states/">Browse states</a>
+      </div>
+    </div>
+    <h2 style="padding-bottom: 12px">Jobs by state</h2>
+    <StateIndex />
+  </div>
 </Base>

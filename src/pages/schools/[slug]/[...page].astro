@@ -4,7 +4,7 @@ import Base from '../../../layouts/Base.astro';
 import JobList from '../../../components/JobList.astro';
 import Pager from '../../../components/Pager.astro';
 import SchoolMark from '../../../components/SchoolMark.astro';
-import { getData, type School, type Job } from '../../../lib/data';
+import { getData, countOf, stateSlug, STATE_NAMES, type School, type Job } from '../../../lib/data';
 
 export const getStaticPaths = (async ({ paginate }) => {
   const { schools, jobs } = await getData();
@@ -17,26 +17,40 @@ export const getStaticPaths = (async ({ paginate }) => {
   );
 }) satisfies GetStaticPaths;
 
+const { schools } = await getData();
 const { page, school } = Astro.props as { page: Page<Job>; school: School };
 const place = [school.city, school.state].filter(Boolean).join(', ');
+const stateName = school.state ? STATE_NAMES[school.state] ?? school.state : null;
+const nearby = schools.filter((s) => school.state && s.state === school.state && s.id !== school.id);
 const suffix = page.currentPage > 1 ? `, page ${page.currentPage}` : '';
 ---
 <Base
   title={`${school.name} jobs (${page.total} open${suffix})`}
-  description={`${page.total} open faculty and staff jobs at ${school.name}${place ? ` in ${place}` : ''}.`}
+  description={`${countOf(page.total, 'open job')} at ${school.name}${place ? ` in ${place}` : ''}.`}
 >
-  <div class="head">
-    <SchoolMark name={school.name} favicon={school.favicon_url} size={48} />
-    <div>
-      <h1>{school.name} jobs</h1>
-      <p class="lede">{page.total} open positions{place && ` · ${place}`}</p>
+  <div class="wrap">
+    <div class="page-head page-head--school">
+      <SchoolMark name={school.name} favicon={school.favicon_url} large />
+      <div>
+        <h1>{school.name}</h1>
+        <p class="muted">{place && `${place} · `}{countOf(page.total, 'open job')}</p>
+      </div>
+    </div>
+    <div class="with-rail">
+      <section aria-labelledby="jobs-h">
+        <h2 class="sr-only" id="jobs-h">Open jobs</h2>
+        <JobList jobs={page.data} showSchool={false} />
+        <Pager page={page} />
+      </section>
+      {stateName && (
+        <aside class="rail" aria-labelledby="rail-h">
+          <h2 id="rail-h">More in {stateName}</h2>
+          <ul class="link-list plain">
+            <li><a href={`/states/${stateSlug(school.state)}/`}>All jobs in {stateName}</a></li>
+            {nearby.map((s) => <li><a href={`/schools/${s.slug}/`}>{s.name}</a></li>)}
+          </ul>
+        </aside>
+      )}
     </div>
   </div>
-  <JobList jobs={page.data} showSchool={false} />
-  <Pager page={page} />
 </Base>
-
-<style>
-  .head { display: flex; gap: 16px; align-items: center; margin-bottom: 8px; }
-  .head .lede { margin: 0; }
-</style>

@@ -1,11 +1,24 @@
 ---
+import '@fontsource-variable/source-sans-3';
+import '../styles/site.css';
+import SearchBox from '../components/SearchBox.astro';
+
 interface Props {
   title: string;
   description?: string;
   noindex?: boolean;
+  /** Off on pages that have their own search box. */
+  headerSearch?: boolean;
 }
-const { title, description = 'Search higher education jobs at colleges and universities, pulled straight from their hiring systems.', noindex = false } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site);
+const {
+  title,
+  description = 'Search higher education jobs at colleges and universities, pulled straight from their hiring systems.',
+  noindex = false,
+  headerSearch = true,
+} = Astro.props;
+const path = Astro.url.pathname;
+const canonical = new URL(path, Astro.site);
+const NAV = [['/search/', 'Search'], ['/schools/', 'Schools'], ['/states/', 'States']];
 ---
 <!doctype html>
 <html lang="en">
@@ -19,52 +32,34 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <link rel="sitemap" href="/sitemap-index.xml" />
     <slot name="head" />
   </head>
-  <body>
+  <body class="page">
     <header class="site-header">
       <div class="wrap">
-        <a class="brand" href="/">College &amp; University Careers</a>
-        <nav>
-          <a href="/search/">Search</a>
-          <a href="/schools/">Schools</a>
-          <a href="/states/">States</a>
+        <a class="wordmark" href="/">College &amp; University Careers</a>
+        <nav class="site-nav" aria-label="Main">
+          <ul class="plain">
+            {NAV.map(([href, label]) => (
+              <li><a class="nav-link" href={href} aria-current={path === href ? 'page' : path.startsWith(href) ? 'true' : undefined}>{label}</a></li>
+            ))}
+          </ul>
         </nav>
+        {headerSearch && <SearchBox id="header-q" button={false} />}
       </div>
     </header>
-    <main class="wrap">
+    <main>
       <slot />
     </main>
+    <slot name="after-main" />
     <footer class="site-footer">
-      <div class="wrap">Listings come from each school's public job feed. Always apply on the school's own site.</div>
+      <div class="wrap">
+        <div class="stack" style="gap: 8px">
+          <p><strong>Where listings come from:</strong> each school’s own hiring system, checked several times a day.</p>
+          <p><strong>How to apply:</strong> always on the school’s own site. We never collect applications.</p>
+        </div>
+        <ul class="plain">
+          {NAV.map(([href, label]) => <li><a href={href}>{label}</a></li>)}
+        </ul>
+      </div>
     </footer>
   </body>
 </html>
-
-<style is:global>
-  :root {
-    --ink: #1c2430;
-    --muted: #5b6676;
-    --line: #e3e7ec;
-    --bg: #fafbfc;
-    --accent: #1f5fbf;
-    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
-    color: var(--ink);
-    background: var(--bg);
-    line-height: 1.5;
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; }
-  a { color: var(--accent); }
-  .wrap { max-width: 920px; margin: 0 auto; padding: 0 20px; }
-  .site-header { background: #fff; border-bottom: 1px solid var(--line); }
-  .site-header .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
-  .brand { font-weight: 700; color: var(--ink); text-decoration: none; }
-  nav a { margin-left: 18px; text-decoration: none; color: var(--muted); }
-  nav a:hover { color: var(--ink); }
-  main.wrap { padding: 32px 20px 64px; }
-  h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 8px; }
-  .lede { color: var(--muted); margin: 0 0 28px; }
-  .site-footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 0.875rem; padding: 24px 0; }
-  .pill-list { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; }
-  .pill-list a { display: inline-block; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: #fff; text-decoration: none; color: var(--ink); font-size: 0.9rem; }
-  .pill-list a span { color: var(--muted); }
-</style>

@@ -1,0 +1,9 @@
+---
+import { getData } from '../lib/data';
+const { states } = await getData();
+---
+<ul class="index plain index--down" style={`--rows: ${Math.ceil(states.length / 4)}; --rows-sm: ${Math.ceil(states.length / 2)}`}>
+  {states.map((s) => (
+    <li><a href={`/states/${s.slug}/`}><span>{s.name}</span><span class="num">{s.jobCount.toLocaleString('en-US')}<span class="sr-only"> jobs</span></span></a></li>
+  ))}
+</ul>

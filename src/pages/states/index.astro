@@ -1,12 +1,25 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { getData } from '../../lib/data';
+import { getData, countOf } from '../../lib/data';
 
-const { states } = await getData();
+const { states, schools, jobs } = await getData();
 ---
 <Base title="Higher ed jobs by state">
-  <h1>Jobs by state</h1>
-  <ul class="pill-list">
-    {states.map((s) => <li><a href={`/states/${s.slug}/`}>{s.name} <span>{s.jobCount}</span></a></li>)}
-  </ul>
+  <div class="wrap">
+    <div class="page-head">
+      <h1>Jobs by state</h1>
+      <p class="muted">{countOf(jobs.length, 'open job')} in {countOf(states.length, 'state')}</p>
+    </div>
+    <ul class="states plain">
+      {states.map((s) => (
+        <li class="state">
+          <a href={`/states/${s.slug}/`}>
+            <span class="state-name">{s.name}</span>
+            <span class="state-schools">{countOf(schools.filter((x) => x.state === s.code).length, 'school')}</span>
+            <span class="state-jobs num">{countOf(s.jobCount, 'job')}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
 </Base>
