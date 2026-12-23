@@ -22,6 +22,12 @@ const FETCH_TIMEOUT_MS = 30_000;
 // If a feed that normally has jobs suddenly returns none, treat it as an
 // outage and keep the existing jobs instead of expiring them all.
 const EMPTY_FEED_GUARD = 3;
+// Schools on different hosts are fetched at the same time, so a slow or stuck
+// one only holds up others on its own host.
+const CONCURRENCY = 6;
+// Backstop: whatever goes wrong, stop here so refresh.sh can publish what was
+// saved. Must stay under refresh.sh's 2-hour stale lock.
+const MAX_RUN_MS = 45 * 60_000;
 
 const pool = createPool();
 const onlySlug = process.argv[2];
@@ -88,28 +94,51 @@ async function fetchFeed(url: string): Promise<string> {
   return body;
 }
 
+// Database writes go one school at a time: they're quick, and parallel
+// upserts into the same table can deadlock.
+let lastSave: Promise<unknown> = Promise.resolve();
+function oneAtATime<T>(work: () => Promise<T>): Promise<T> {
+  const run = lastSave.then(work);
+  lastSave = run.catch(() => {});
+  return run;
+}
+
 async function importSchool(school: School) {
   const startedAt = new Date();
+  let jobs: ParsedJob[] | Error;
+  try {
+    jobs = await fetchJobs(school);
+  } catch (e) {
+    jobs = e instanceof Error ? e : new Error(String(e));
+  }
+  return oneAtATime(() => saveSchool(school, startedAt, jobs));
+}
+
+async function fetchJobs(school: School): Promise<ParsedJob[]> {
+  const parse = PARSERS[school.ats_type];
+  if (!parse) throw new Error(`No parser for ats_type "${school.ats_type}"`);
+
+  let jobs: ParsedJob[];
+  if (typeof parse === 'function') {
+    jobs = parse(await fetchFeed(school.feed_url), school);
+  } else {
+    const [known] = await pool.query<RowDataPacket[]>(
+      'SELECT external_id FROM jobs WHERE school_id = ?', [school.id]);
+    jobs = await parse.fetchJobs(school, {
+      knownIds: new Set(known.map((r) => r.external_id as string)),
+      userAgent: USER_AGENT,
+    });
+  }
+  return jobs.filter((j) => j.url && j.externalId);
+}
+
+async function saveSchool(school: School, startedAt: Date, jobs: ParsedJob[] | Error) {
   const stats = { found: 0, created: 0, updated: 0, expired: 0 };
   let status = 'ok';
   let error: string | null = null;
 
   try {
-    const parse = PARSERS[school.ats_type];
-    if (!parse) throw new Error(`No parser for ats_type "${school.ats_type}"`);
-
-    let jobs: ParsedJob[];
-    if (typeof parse === 'function') {
-      jobs = parse(await fetchFeed(school.feed_url), school);
-    } else {
-      const [known] = await pool.query<RowDataPacket[]>(
-        'SELECT external_id FROM jobs WHERE school_id = ?', [school.id]);
-      jobs = await parse.fetchJobs(school, {
-        knownIds: new Set(known.map((r) => r.external_id as string)),
-        userAgent: USER_AGENT,
-      });
-    }
-    jobs = jobs.filter((j) => j.url && j.externalId);
+    if (jobs instanceof Error) throw jobs;
     stats.found = jobs.length;
 
     if (jobs.length === 0) {
@@ -171,6 +200,11 @@ async function importSchool(school: School) {
   return status;
 }
 
+setTimeout(() => {
+  console.log(`Import stopped after ${MAX_RUN_MS / 60_000} minutes; unfinished schools will be tried next run.`);
+  process.exit(2);
+}, MAX_RUN_MS).unref();
+
 // Create any missing tables (cheap and idempotent), so new tables from a
 // `git pull` exist without re-running the install step.
 await pool.query(readFileSync(new URL('../db/schema.sql', import.meta.url), 'utf8'));
@@ -189,9 +223,20 @@ if (!onlySlug) {
 }
 
 let failures = 0;
+// One queue per host (its schools run in order, so pacing holds), longest first.
+const byHost = new Map<string, School[]>();
 for (const school of schools) {
-  if ((await importSchool(school)) === 'error') failures++;
+  const host = URL.canParse(school.feed_url) ? new URL(school.feed_url).hostname : school.feed_url;
+  byHost.set(host, [...(byHost.get(host) ?? []), school]);
 }
+const queues = [...byHost.values()].sort((a, b) => b.length - a.length);
+await Promise.all(Array.from({ length: CONCURRENCY }, async () => {
+  for (let queue = queues.shift(); queue; queue = queues.shift()) {
+    for (const school of queue) {
+      if ((await importSchool(school)) === 'error') failures++;
+    }
+  }
+}));
 
 // Jobs past their closing date, and jobs of schools no longer listed.
 const [closed] = await pool.query<ResultSetHeader>(
