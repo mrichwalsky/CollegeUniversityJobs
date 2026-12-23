@@ -3,6 +3,8 @@
 #
 # One-time setup (and after pulling changes to package.json):
 #   ./scripts/refresh.sh --install
+# Rebuild and publish without fetching feeds (used by deploys):
+#   ./scripts/refresh.sh --build
 # Feed health report / send a test alert:
 #   ./scripts/refresh.sh --health
 #   ./scripts/refresh.sh --health-test
@@ -57,13 +59,17 @@ if ! mkdir "$LOCK" 2>/dev/null; then
     rm -rf "$LOCK" && mkdir "$LOCK"
   else
     log "refresh already running, skipping"
+    # Fine for cron, but a deploy must not look like it worked.
+    if [ "${1:-}" = "--build" ]; then exit 1; fi
     exit 0
   fi
 fi
 # Optional "dead man's switch": an outside monitor (e.g. healthchecks.io)
 # that emails you if these pings stop, which catches cron itself dying.
 # Set HEALTHCHECK_URL in .env to turn it on.
+# Not for --build: the monitor watches the cron imports.
 HEALTHCHECK_URL="$(grep -E '^HEALTHCHECK_URL=' .env 2>/dev/null | tail -1 | cut -d= -f2- | tr -d '"'"'"' ' || true)"
+if [ "${1:-}" = "--build" ]; then HEALTHCHECK_URL=""; fi
 ping_monitor() {
   [ -n "$HEALTHCHECK_URL" ] && curl -fsS -m 10 --retry 3 -o /dev/null "${HEALTHCHECK_URL}$1" || true
 }
@@ -80,10 +86,10 @@ ping_monitor "/start"
 # The importer exits 2 when some schools failed but the rest imported: keep
 # going so one dead feed doesn't freeze the site. Any other failure (bad
 # database settings, a crash) stops here and leaves the live site alone.
-set +e
-npm run --silent import
-status=$?
-set -e
+status=0
+if [ "${1:-}" != "--build" ]; then
+  npm run --silent import || status=$?
+fi
 if [ "$status" -eq 2 ]; then
   log "some schools failed to import (see ingest_runs); continuing"
 elif [ "$status" -ne 0 ]; then
@@ -93,6 +99,13 @@ fi
 
 # A failed build stops here, so the live site keeps its last good version.
 npm run --silent build
+
+# Publishing deletes pages that are no longer in the build, so a build from an
+# empty database would wipe every job.
+if [ ! -d dist/jobs ]; then
+  log "the build has no jobs (empty database?); live site left unchanged"
+  exit 1
+fi
 
 # Publish. Copy new and changed files first, delete stale ones last, so
 # visitors never see a half-empty site. No owner/group/permission copying:
