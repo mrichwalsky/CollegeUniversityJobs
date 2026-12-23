@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import SchoolMark from '../../components/SchoolMark.astro';
 import { getData, formatSalary, formatDate, stateSlug, STATE_NAMES, type Job } from '../../lib/data';
+import { initials } from '../../lib/normalize';
 
 export async function getStaticPaths() {
   const { jobs } = await getData();
@@ -30,7 +31,9 @@ const jsonLd: Record<string, unknown> = {
   url: job.url,
 };
 if (job.closes_at) jsonLd.validThrough = job.closes_at.toISOString();
-if (job.job_type) jsonLd.employmentType = job.job_type.toUpperCase().replace(/[^A-Z]+/g, '_');
+// Google only accepts its own list of employment types.
+const EMPLOYMENT: Record<string, string> = { 'Full-time': 'FULL_TIME', 'Part-time': 'PART_TIME', 'Temporary/Contract': 'TEMPORARY', Adjunct: 'OTHER' };
+if (job.job_type) jsonLd.employmentType = EMPLOYMENT[job.job_type];
 if (job.salary_min || job.salary_max) {
   jsonLd.baseSalary = {
     '@type': 'MonetaryAmount',
@@ -38,22 +41,36 @@ if (job.salary_min || job.salary_max) {
     value: { '@type': 'QuantitativeValue', minValue: job.salary_min, maxValue: job.salary_max, unitText: job.salary_period ?? 'YEAR' },
   };
 }
+
+// What the search page shows for this job (see search.astro).
+const card = {
+  'data-school': s.name,
+  'data-place': job.location,
+  'data-type': job.job_type,
+  'data-pay': salary,
+  'data-posted': formatDate(job.posted_at),
+  'data-logo': s.favicon_url,
+  'data-initials': initials(s.name),
+};
+const cardMeta = Object.entries(card).filter(([, v]) => v).map(([k]) => `${k.slice(5)}[${k}]`).join(', ');
+const sortDate = (job.posted_at ?? job.first_seen_at).toISOString().slice(0, 10);
 ---
 <Base title={`${job.title} – ${s.name}`} description={`${job.title} at ${s.name}${job.location ? ` in ${job.location}` : ''}.`}>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
 
   <article data-pagefind-body>
-    <a class="school" href={`/schools/${s.slug}/`} data-pagefind-ignore>
+    <span hidden {...card} data-pagefind-meta={cardMeta} data-pagefind-sort={`date:${sortDate}`}></span>
+    <a class="school" href={`/schools/${s.slug}/`}>
       <SchoolMark name={s.name} favicon={s.favicon_url} size={28} />
       <span data-pagefind-filter="School">{s.name}</span>
     </a>
     <h1 data-pagefind-meta="title">{job.title}</h1>
 
-    <dl class="facts" data-pagefind-ignore>
+    <dl class="facts">
       {job.location && <><dt>Location</dt><dd>{job.location}</dd></>}
       {stateName && <span hidden data-pagefind-filter="State">{stateName}</span>}
       {job.job_type && <><dt>Type</dt><dd data-pagefind-filter="Type">{job.job_type}</dd></>}
-      {job.category && <><dt>Category</dt><dd data-pagefind-filter="Category">{job.category}</dd></>}
+      {job.category && <><dt>Category</dt><dd>{job.category}</dd></>}
       {salary && <><dt>Pay</dt><dd>{salary}</dd></>}
       {job.posted_at && <><dt>Posted</dt><dd>{formatDate(job.posted_at)}</dd></>}
       {job.closes_at && <><dt>Closes</dt><dd>{formatDate(job.closes_at)}</dd></>}

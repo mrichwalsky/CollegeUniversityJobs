@@ -10,7 +10,7 @@ const { jobs, schools, states } = await getData();
   <p class="lede">Faculty, staff and administrative openings at {schools.length} colleges and universities, updated daily from each school's hiring system.</p>
 
   <form class="search" action="/search/" method="get" role="search">
-    <input type="search" name="q" placeholder="Job title, department or school" aria-label="Search jobs" />
+    <input type="search" name="q" placeholder="Job title, keyword, school or state" aria-label="Search jobs" />
     <button type="submit">Search</button>
   </form>
 
